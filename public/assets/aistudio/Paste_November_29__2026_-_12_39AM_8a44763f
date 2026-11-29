@@ -1,0 +1,1211 @@
+# INVENTOVEN — PHASE 2 COMPLETE FUNCTIONAL DEVELOPMENT SPECIFICATION
+
+**Product:** INVENTOVEN  
+**Company:** Devntom Solutions  
+**Phase:** Phase 2 — Complete Wholesale Inventory & Sales Management Functionality
+
+## IMPORTANT DEVELOPMENT INSTRUCTIONS
+
+Phase 1 established the project, database foundation, authentication, public website, SaaS Admin portal, Business Application, layouts, and navigation.
+
+Now implement the actual business functionality.
+
+Do not rebuild the project from scratch. First inspect the existing Phase 1 code, database models, routes, authentication, and UI. Reuse the existing architecture and preserve working functionality.
+
+Every module must connect to the database and work with real business data.
+
+No fake data, fake calculations, decorative buttons, or placeholder CRUD operations in completed modules.
+
+Every create, edit, delete, approve, reject, payment, and status-changing action must work correctly.
+
+Use:
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- MongoDB and Mongoose
+- React Icons exclusively
+- npm
+
+Follow these design rules:
+- Solid/plain colors only.
+- No gradients.
+- Clean, modern, professional SaaS UI.
+- Responsive desktop, tablet, and mobile layouts.
+- Reusable components.
+- Consistent forms, tables, dialogs, buttons, and notifications.
+- Proper loading, validation, error, and empty states.
+
+# 1. DASHBOARD
+
+Route: `/app/dashboard`
+
+Create a fully functional business dashboard.
+
+### Dashboard cards
+- Total Products
+- Total Stock Quantity
+- Total Stock Value
+- Today's Sales
+- Monthly Sales
+- Today's Purchases
+- Total Customers
+- Total Suppliers
+- Customer Receivables
+- Supplier Payables
+- Gross Profit
+
+### Dashboard sections
+- Sales overview chart.
+- Purchase overview chart.
+- Recent sales orders.
+- Recent purchases.
+- Low-stock products.
+- Out-of-stock products.
+- Pending order approvals.
+- Pending sales returns.
+- Recent payments.
+- Recent transactions.
+- Top-selling products.
+- Salesman performance.
+
+All cards and charts must use actual database calculations and respect the selected business and user permissions.
+
+Provide date filters such as Today, This Week, This Month, This Year, and Custom Range.
+
+# 2. PRODUCTS & INVENTORY
+
+## A. Products
+
+Features:
+- Add product.
+- Edit product.
+- View product details.
+- Archive product.
+- Activate/deactivate product.
+- Search products.
+- Filter by category, brand, and status.
+- Sort and paginate.
+- Import products using CSV.
+- Export products.
+
+Product fields:
+- Product name.
+- Product code.
+- SKU.
+- Barcode.
+- Category.
+- Brand.
+- Unit.
+- Description.
+- Default purchase cost.
+- Default selling price.
+- Minimum stock level.
+- Opening stock, where applicable.
+- Product image.
+- Status.
+
+Support unique product codes and barcodes within each business.
+
+Products must have stock calculated from their inventory records, not manually overwritten by ordinary product editing.
+
+## B. Categories
+
+- Create categories.
+- Edit categories.
+- Delete unused categories.
+- Activate/deactivate.
+- Search and filter.
+- Prevent deletion when products depend on the category unless reassigned.
+
+## C. Brands
+
+- Add brands.
+- Edit brands.
+- Delete unused brands.
+- Search and filter.
+
+## D. Units
+
+Support:
+- Piece.
+- Pack.
+- Box.
+- Carton.
+- Kilogram.
+- Gram.
+- Litre.
+- Other configurable units.
+
+Prepare unit conversion where needed.
+
+Example:
+1 Carton = 12 Boxes.
+1 Box = 10 Pieces.
+
+Prevent invalid conversions and handle decimal quantities where the unit permits them.
+
+## E. Stock Overview
+
+Display:
+- Product.
+- SKU.
+- Total available quantity.
+- Reserved quantity.
+- Damaged quantity.
+- Inspection quantity.
+- Stock value.
+- Stock status.
+
+Search, filter, and export stock information.
+
+## F. Batch Inventory
+
+This is a critical INVENTOVEN feature.
+
+Every received purchase must generate identifiable product batches.
+
+Batch information:
+- Unique batch number.
+- Product.
+- Supplier.
+- Purchase invoice.
+- Purchase date.
+- Quantity received.
+- Remaining quantity.
+- Reserved quantity, where applicable.
+- Unit purchase cost.
+- Allocated additional costs.
+- Landed unit cost.
+- Total batch cost.
+- Selling price reference.
+- Batch status.
+
+A single product can have multiple batches with different purchase costs.
+
+Batch operations:
+- View all batches.
+- Search by batch number.
+- Filter by product.
+- Filter by supplier.
+- Filter by purchase date.
+- View remaining quantities.
+- View batch cost.
+- View batch sales history.
+- View batch-wise profit.
+- View batch movement history.
+
+### FIFO stock allocation
+
+Use FIFO (First In, First Out) by default.
+
+When a sale occurs:
+1. Find available batches for the selected product.
+2. Sort eligible batches by receipt date.
+3. Allocate the required quantity from the oldest batch first.
+4. If the oldest batch is insufficient, allocate the remainder from the next batch.
+5. Continue until the requested quantity is fulfilled.
+6. Save the exact batch allocations against the sale.
+
+Allow authorized users to override FIFO where business policy permits. Record the user, reason, and actual batch allocation.
+
+Never change historical purchase cost when the product's default purchase price changes.
+
+## G. Stock Adjustments
+
+- Increase stock.
+- Decrease stock.
+- Correct stock count.
+- Record reason.
+- Record quantity before and after.
+- Record responsible user.
+- Save date and time.
+- Maintain adjustment history.
+
+Adjustments must identify the affected batch or use a controlled adjustment batch where necessary.
+
+## H. Damaged Stock
+
+- Record damaged products.
+- Select batch.
+- Enter quantity.
+- Enter reason.
+- Record date.
+- Attach optional evidence.
+- Approve or reject adjustments where permissions require.
+- Track damaged stock separately from saleable stock.
+
+## I. Low Stock Alerts
+
+- Configure minimum stock levels.
+- Display low-stock products.
+- Display out-of-stock products.
+- Provide filters.
+- Provide dashboard notifications.
+- Prepare email notification support.
+
+# 3. PURCHASES
+
+## A. Suppliers
+
+Supplier information:
+- Supplier name.
+- Contact person.
+- Phone.
+- Email.
+- Address.
+- Tax information, if applicable.
+- Opening balance.
+- Notes.
+- Status.
+
+Functions:
+- Add supplier.
+- Edit supplier.
+- View supplier details.
+- View purchase history.
+- View payments.
+- View supplier ledger.
+- View outstanding balance.
+- Search and filter.
+
+## B. New Purchase
+
+Create a complete purchase entry.
+
+Purchase fields:
+- Supplier.
+- Purchase invoice number.
+- Purchase date.
+- Due date.
+- Products.
+- Quantities.
+- Unit costs.
+- Discounts.
+- Taxes, if applicable.
+- Additional expenses.
+- Shipping/freight.
+- Other purchase costs.
+- Total purchase amount.
+- Paid amount.
+- Remaining payable.
+- Payment method.
+- Notes.
+- Attachments.
+
+Support:
+- Multiple products in one purchase.
+- Partial payments.
+- Credit purchases.
+- Full payments.
+- Purchase drafts.
+- Purchase confirmation.
+
+On confirmed purchase:
+1. Save the purchase.
+2. Create a separate batch for each product line.
+3. Add received stock to inventory.
+4. Calculate landed cost.
+5. Update supplier payable.
+6. Record the payment if one was made.
+7. Update the supplier ledger.
+8. Save an audit record.
+
+Do not increase saleable inventory for draft or unreceived purchases.
+
+Support partial receiving if the purchase order is only partially delivered.
+
+## C. Purchase Orders
+
+- Create purchase order.
+- Edit draft order.
+- Send or print purchase order.
+- Confirm order.
+- Record partial delivery.
+- Record complete delivery.
+- Cancel order.
+- Track outstanding quantities.
+
+Purchase orders must be distinct from confirmed stock receipts.
+
+## D. Purchase History
+
+- View all purchases.
+- Search by invoice.
+- Filter by supplier.
+- Filter by date.
+- Filter by status.
+- View purchase details.
+- Print purchase documents.
+- Export reports.
+
+## E. Purchase Batches
+
+Provide batch history generated from purchases.
+
+Show:
+- Batch number.
+- Product.
+- Supplier.
+- Purchase invoice.
+- Received quantity.
+- Remaining quantity.
+- Unit landed cost.
+- Batch status.
+
+## F. Supplier Payments
+
+- Record supplier payment.
+- Select supplier.
+- Select outstanding purchase invoices.
+- Enter payment amount.
+- Select payment method.
+- Enter reference number.
+- Upload receipt if needed.
+- Record payment date.
+- Print payment receipt.
+
+Support partial and full payments.
+
+## G. Supplier Ledger
+
+Show:
+- Opening balance.
+- Purchases.
+- Payments.
+- Debit/credit entries.
+- Adjustments.
+- Running balance.
+- Outstanding amount.
+
+All entries must reconcile with the purchase and payment records.
+
+# 4. SALES & ORDERS
+
+## A. All Orders
+
+Display:
+- Order number.
+- Customer/shop.
+- Salesman.
+- Date.
+- Items.
+- Total.
+- Paid amount.
+- Outstanding amount.
+- Order status.
+- Payment status.
+
+Functions:
+- Search.
+- Filter.
+- Sort.
+- View details.
+- Print.
+- Export.
+- Track status history.
+
+## B. Create Order
+
+Order fields:
+- Customer/shop.
+- Salesman, if applicable.
+- Order date.
+- Products.
+- Quantities.
+- Selling prices.
+- Discounts.
+- Taxes, if applicable.
+- Subtotal.
+- Grand total.
+- Payment terms.
+- Notes.
+
+Support:
+- Multiple products.
+- Product search and barcode selection.
+- Customer credit sales.
+- Cash sales.
+- Authorized discounts.
+- Stock availability checks.
+
+Save an order as draft or submit it for the required verification process.
+
+Do not deduct physical stock merely because an order is drafted.
+
+For confirmed orders, reserve or allocate stock according to the configured fulfillment process.
+
+## C. Order Statuses
+
+- Draft.
+- Pending Approval.
+- Confirmed.
+- Dispatched.
+- Completed.
+- Cancelled.
+
+Maintain status history with user, timestamp, and notes.
+
+## D. Sales Invoices
+
+Generate professional invoices containing:
+- Business information.
+- Invoice number.
+- Invoice date.
+- Customer details.
+- Product descriptions.
+- Quantities.
+- Prices.
+- Discounts.
+- Taxes, if applicable.
+- Total.
+- Paid amount.
+- Outstanding amount.
+- Terms and Conditions.
+- Signature/verification information where applicable.
+
+Support printing and PDF generation.
+
+Invoice numbering must be unique within the business.
+
+## E. Sales Processing
+
+When an order is fulfilled:
+1. Validate the order.
+2. Confirm allocated inventory.
+3. Deduct stock from the exact batches.
+4. Save batch-level cost of goods sold.
+5. Generate the sales invoice.
+6. Update customer balance.
+7. Record payment if received.
+8. Update sales and profit records.
+9. Save activity logs.
+
+Prevent duplicate stock deductions when the same order is processed more than once.
+
+# 5. SALESMEN & POS
+
+## A. Salesmen
+
+- Add salesman.
+- Edit salesman.
+- Activate/deactivate.
+- Assign login account.
+- Assign permissions.
+- Set authorized discount limits.
+- View individual sales.
+- View orders.
+- View customers registered by salesman.
+- View performance.
+
+## B. POS
+
+Create a responsive point-of-sale interface.
+
+Features:
+- Product search.
+- Barcode search/scanning input.
+- Product categories.
+- Product selection.
+- Cart.
+- Quantity editing.
+- Price display.
+- Authorized discounts.
+- Customer selection.
+- New customer registration.
+- Subtotal and total.
+- Payment entry.
+- Print receipt.
+- Save order.
+
+Validate available stock.
+
+Support the business's configured batch allocation policy.
+
+## C. Salesman Orders
+
+- View orders by salesman.
+- View order status.
+- View sales history.
+- Filter by salesman and date.
+- View outstanding customer payments.
+
+## D. Salesman Performance
+
+Calculate:
+- Total orders.
+- Total sales.
+- Completed sales.
+- Pending orders.
+- Collected payments.
+- Outstanding amounts.
+- Sales targets, if configured.
+
+## E. Salesman Payments
+
+Track:
+- Payments collected by salesman.
+- Amount submitted to business.
+- Cash handover.
+- Payment date.
+- Reference.
+- Outstanding collected cash.
+- Approval status.
+
+Maintain an auditable cash handover history.
+
+# 6. CUSTOMERS & SHOPS
+
+## A. All Customers
+
+Customer fields:
+- Shop/customer name.
+- Owner name.
+- Phone.
+- WhatsApp number.
+- Email.
+- Address.
+- Area.
+- Opening balance.
+- Credit limit.
+- Payment terms.
+- Assigned salesman.
+- Notes.
+- Status.
+
+Functions:
+- Add.
+- Edit.
+- View details.
+- Search.
+- Filter.
+- Import/export.
+- View orders.
+- View invoices.
+- View returns.
+- View payment history.
+
+## B. Customer Details
+
+Show:
+- Customer profile.
+- Total purchases.
+- Total payments.
+- Total returns.
+- Outstanding balance.
+- Order history.
+- Invoice history.
+- Ledger.
+
+## C. Customer Ledger
+
+Maintain:
+- Opening balance.
+- Credit sales.
+- Cash sales.
+- Payments.
+- Returns.
+- Credit notes.
+- Adjustments.
+- Running balance.
+
+## D. Outstanding Balances
+
+Display:
+- Customer.
+- Total outstanding.
+- Due date.
+- Overdue amount.
+- Last payment.
+- Aging.
+
+Provide aging categories such as:
+- Current.
+- 1–30 days overdue.
+- 31–60 days overdue.
+- 61–90 days overdue.
+- More than 90 days overdue.
+
+## E. Customer Payments
+
+- Record payment.
+- Select customer.
+- Enter amount.
+- Select payment method.
+- Allocate payment to invoices.
+- Support partial payment.
+- Save reference.
+- Print receipt.
+- Update customer ledger.
+
+# 7. ORDER VERIFICATION
+
+This module allows shop owners to verify orders through a unique secure link without creating an INVENTOVEN account.
+
+## A. Verification Link
+
+After an order is submitted for approval:
+
+1. Generate a unique, secure, unguessable verification token.
+2. Create a public verification URL.
+3. Share it through WhatsApp or another supported channel.
+4. Shop owner opens the link without logging in.
+
+The link must have an expiry policy and secure token handling.
+
+## B. Verification Page
+
+Display:
+- Business details.
+- Shop/customer details.
+- Order number.
+- Invoice/order items.
+- Quantities.
+- Unit prices.
+- Discounts.
+- Total amount.
+- Previous customer balance.
+- Current order amount.
+- Updated outstanding balance.
+- Terms and Conditions.
+
+## C. Shop Owner Actions
+
+The shop owner can:
+- Review order.
+- Accept Terms and Conditions.
+- Enter their name.
+- Provide a digital signature.
+- Approve order.
+- Reject order.
+- Add comments.
+
+## D. Approval Processing
+
+On approval:
+- Validate token.
+- Verify the order is still pending.
+- Save approval.
+- Save signature.
+- Save acceptance timestamp.
+- Change order status to Confirmed.
+- Record verification history.
+- Notify the business.
+
+On rejection:
+- Save rejection reason.
+- Change status appropriately.
+- Record timestamp.
+- Notify the business.
+
+Prevent repeated or expired token use.
+
+Generate a signed/verified invoice or verification record.
+
+# 8. SALES RETURNS
+
+Create a dedicated return management system.
+
+## A. New Return
+
+Select:
+- Customer/shop.
+- Original sales invoice.
+- Original order.
+- Returned products.
+- Return quantities.
+- Reason.
+- Condition.
+- Notes.
+- Supporting images, if necessary.
+
+Reasons:
+- Damaged.
+- Expired.
+- Wrong product.
+- Excess quantity.
+- Defective.
+- Other.
+
+Conditions:
+- Resalable.
+- Damaged.
+- Expired.
+- Inspection Required.
+
+Validate that returned quantities do not exceed the eligible quantity sold, after accounting for previous approved returns.
+
+## B. Return Approval
+
+Statuses:
+- Requested.
+- Pending Review.
+- Approved.
+- Rejected.
+- Completed.
+
+Approval must record:
+- Reviewer.
+- Decision.
+- Reason.
+- Timestamp.
+
+## C. Stock Treatment
+
+Resalable:
+- Return to the original batch whenever possible.
+- Retain original batch cost.
+
+Damaged:
+- Add to damaged stock.
+- Do not increase saleable stock.
+
+Expired:
+- Record in expired stock.
+- Do not increase saleable stock.
+
+Inspection Required:
+- Move into inspection stock.
+- Release to saleable or damaged stock after inspection.
+
+## D. Customer Account Treatment
+
+On approved return:
+- Create customer credit/refund transaction.
+- Update outstanding balance.
+- Allow credit note.
+- Allow refund or adjustment according to payment history.
+- Update return history.
+
+## E. Profit Treatment
+
+Reverse the appropriate original cost of goods sold for approved returned quantities.
+
+Do not calculate return-adjusted profit by simply subtracting the selling price from sales without considering original batch cost.
+
+# 9. ACCOUNTS & FINANCE
+
+## A. Financial Overview
+
+Display:
+- Total sales.
+- Total purchases.
+- Cash received.
+- Customer receivables.
+- Supplier payables.
+- Expenses.
+- Gross profit.
+- Net operating result, where supported.
+
+Provide date filters.
+
+## B. Customer Receivables
+
+- Customer balances.
+- Due invoices.
+- Overdue invoices.
+- Aging.
+- Payment collection history.
+
+## C. Supplier Payables
+
+- Supplier balances.
+- Due purchases.
+- Outstanding payments.
+- Payment history.
+- Aging.
+
+## D. Payments
+
+Maintain a centralized payment register.
+
+Payment types:
+- Customer payments.
+- Supplier payments.
+- Salesman cash handovers.
+- Refunds.
+- Other approved payment transactions.
+
+Payment methods:
+- Cash.
+- Bank transfer.
+- Card, if applicable.
+- Other configurable methods.
+
+## E. Expenses
+
+- Add expense.
+- Edit expense.
+- Delete or reverse according to permission and accounting history.
+- Expense category.
+- Amount.
+- Date.
+- Payment method.
+- Description.
+- Receipt attachment.
+- User responsible.
+
+## F. Transactions
+
+Display an auditable chronological record of:
+- Sales.
+- Purchases.
+- Payments.
+- Returns.
+- Expenses.
+- Adjustments.
+- Credits.
+- Refunds.
+
+Use consistent debit/credit treatment and avoid creating duplicate financial entries.
+
+# 10. REPORTS & ANALYTICS
+
+Every report must use actual database records.
+
+Provide date filters, search, sorting, pagination, print, and CSV/PDF export where appropriate.
+
+## Reports
+
+### Sales Reports
+- Daily sales.
+- Weekly sales.
+- Monthly sales.
+- Sales by customer.
+- Sales by salesman.
+- Sales by product.
+
+### Purchase Reports
+- Purchases by supplier.
+- Purchases by product.
+- Purchase history.
+- Purchase costs.
+
+### Batch-wise Profit
+- Batch number.
+- Product.
+- Purchase quantity.
+- Sold quantity.
+- Remaining quantity.
+- Batch cost.
+- Revenue.
+- Cost of goods sold.
+- Returned quantity.
+- Return-adjusted profit.
+
+### Product-wise Profit
+- Product.
+- Quantity sold.
+- Revenue.
+- Cost.
+- Returns.
+- Gross profit.
+
+### Stock Valuation
+- Current stock.
+- Batch quantities.
+- Landed costs.
+- Stock valuation.
+- Damaged stock.
+- Inspection stock.
+
+### Sales Return Reports
+- Return quantity.
+- Return amount.
+- Reason.
+- Condition.
+- Customer.
+- Approval status.
+
+### Customer Reports
+- Total purchases.
+- Payments.
+- Returns.
+- Outstanding.
+- Aging.
+
+### Supplier Reports
+- Purchases.
+- Payments.
+- Payables.
+- Outstanding.
+
+### Salesman Reports
+- Sales.
+- Orders.
+- Collections.
+- Performance.
+
+### Expense Reports
+- Expense category.
+- Amount.
+- Date.
+- Payment method.
+
+# 11. USER MANAGEMENT
+
+## All Users
+
+- View business users.
+- Search.
+- Filter.
+- Activate/deactivate.
+- View assigned roles.
+
+## Add User
+
+- Name.
+- Email.
+- Phone.
+- Role.
+- Permissions.
+- Account status.
+
+Provide secure invitation or account creation.
+
+## Roles & Permissions
+
+Business roles:
+- Owner/Admin.
+- Manager.
+- Salesman.
+
+Allow the Owner/Admin to assign permitted modules and actions.
+
+Permissions must be checked on the server for every protected operation.
+
+# 12. ACTIVITY LOGS
+
+## User Activity
+
+Record:
+- Login.
+- Logout.
+- Failed login attempts where appropriate.
+- Record creation.
+- Record updates.
+- Important status changes.
+- Approval/rejection.
+- User management changes.
+
+## Transaction Logs
+
+Record:
+- Transaction type.
+- Reference.
+- Amount.
+- User.
+- Date.
+- Previous state where appropriate.
+- New state.
+- Related entity.
+
+Activity logs should be protected from ordinary editing or deletion.
+
+# 13. SETTINGS
+
+## Business Profile
+
+- Business name.
+- Logo.
+- Address.
+- Phone.
+- Email.
+- Business registration information.
+- Default currency.
+- Time zone.
+
+## Invoice Settings
+
+- Invoice prefix.
+- Invoice numbering.
+- Business logo.
+- Invoice footer.
+- Display fields.
+- Terms and Conditions.
+
+## Terms & Conditions
+
+Allow the owner to configure order terms and verification terms.
+
+## Backup & Recovery
+
+- Create backups.
+- View backup history.
+- Restore through a controlled and authorized process.
+- Record restore activity.
+
+## Account Settings
+
+- Profile.
+- Password.
+- Login sessions.
+- Security preferences.
+- Notification preferences.
+
+# 14. CRITICAL INVENTORY AND FINANCIAL RULES
+
+These rules must apply throughout the system.
+
+1. Every business has isolated data.
+2. Every stock movement must have a traceable source.
+3. Every purchase receipt must generate batch records.
+4. FIFO is the default stock allocation policy.
+5. Actual batch allocations must be recorded for every sale.
+6. Historical batch costs must never be overwritten.
+7. Draft orders must not deduct physical stock.
+8. Confirmed/fulfilled orders must not deduct stock more than once.
+9. Approved returns must correctly reverse the associated cost of goods sold.
+10. Damaged and expired stock must not become saleable stock.
+11. Customer payments must update customer ledgers.
+12. Supplier payments must update supplier ledgers.
+13. Financial records must be traceable.
+14. Important completed transactions must not be silently deleted.
+15. Corrections to posted financial or stock transactions must use controlled reversal or adjustment records.
+16. All sensitive actions must be permission-protected.
+17. Use database transactions for operations involving multiple related records.
+18. Prevent negative stock unless an explicitly authorized business policy permits it.
+19. Use decimal-safe monetary calculations and consistent currency precision.
+20. All business records must retain their business/tenant identifier.
+
+# 15. REQUIRED DATABASE MODELS
+
+Inspect existing Phase 1 models first and extend them instead of creating duplicates.
+
+Implement or extend models for:
+
+- User
+- Business
+- BusinessMembership
+- Role
+- Permission
+- Product
+- Category
+- Brand
+- Unit
+- UnitConversion
+- Supplier
+- Customer
+- Purchase
+- PurchaseOrder
+- PurchaseReceipt
+- InventoryBatch
+- StockMovement
+- StockAdjustment
+- DamagedStock
+- SalesOrder
+- SalesOrderItem
+- SalesInvoice
+- InvoiceSequence
+- BatchAllocation
+- OrderVerification
+- VerificationToken
+- SalesReturn
+- SalesReturnItem
+- CustomerPayment
+- SupplierPayment
+- SalesmanHandover
+- Expense
+- ExpenseCategory
+- FinancialTransaction
+- CustomerLedgerEntry
+- SupplierLedgerEntry
+- Notification
+- ActivityLog
+- BusinessSettings
+- BackupRecord
+
+Add appropriate indexes, references, validations, and unique constraints.
+
+Use a consistent approach to posted transaction records and reversal records.
+
+# 16. COMPLETE OPERATIONAL WORKFLOW
+
+PURCHASE:
+Supplier → Purchase Order → Goods Received → Purchase Confirmation → Batch Creation → Landed Cost Calculation → Inventory Updated → Supplier Payable Updated.
+
+SALES:
+Customer → Sales Order → Stock Availability → FIFO Batch Allocation → Verification (if required) → Confirmation → Dispatch/Fulfillment → Invoice → Stock Deduction → Customer Ledger → Payment → Profit Calculation.
+
+SALES RETURN:
+Original Invoice → Return Request → Review → Approval → Batch/Stock Classification → Customer Credit or Refund → COGS Reversal → Updated Ledger → Return History.
+
+SUPPLIER PAYMENT:
+Supplier Ledger → Select Outstanding Purchase → Record Payment → Update Payable → Transaction Entry → Receipt.
+
+CUSTOMER PAYMENT:
+Customer Ledger → Select Outstanding Invoice → Record Payment → Allocate Payment → Update Receivable → Receipt.
+
+# 17. PHASE 2 IMPLEMENTATION ORDER
+
+Develop in this sequence:
+
+1. Inspect Phase 1 architecture and models.
+2. Verify tenant isolation and authorization.
+3. Finalize core data models.
+4. Build Categories, Brands, Units, and Products.
+5. Build Stock Overview and Batch Inventory.
+6. Build Suppliers and Purchases.
+7. Implement Purchase Orders and Goods Receiving.
+8. Implement landed cost and batch creation.
+9. Build Customers and Customer Ledgers.
+10. Build Sales Orders and Invoices.
+11. Implement FIFO allocation and stock deduction.
+12. Build Salesmen and POS.
+13. Build Order Verification.
+14. Build Sales Returns.
+15. Implement Customer Payments and Supplier Payments.
+16. Implement Accounts and Expenses.
+17. Build Reports and Analytics.
+18. Complete User Management and Activity Logs.
+19. Complete Settings and Backup functionality.
+20. Test all workflows and reconcile inventory and financial balances.
+
+# 18. FINAL TESTING REQUIREMENTS
+
+Use a dedicated test business and realistic test records.
+
+Test at minimum:
+
+- Create products and categories.
+- Create suppliers and customers.
+- Record purchases.
+- Receive stock into separate batches.
+- Purchase the same product at different costs.
+- Confirm FIFO allocation.
+- Override FIFO with permission and audit trail.
+- Complete sales across multiple batches.
+- Verify stock deduction.
+- Verify batch-wise profit.
+- Verify customer outstanding balances.
+- Verify partial customer payments.
+- Verify supplier outstanding balances.
+- Verify partial supplier payments.
+- Complete an order verification.
+- Reject an order verification.
+- Complete a resalable return.
+- Complete a damaged return.
+- Verify stock classification after returns.
+- Verify cost of goods sold reversal.
+- Verify salesman cash handover.
+- Verify expense entries.
+- Verify report totals against source transactions.
+- Verify tenant isolation.
+- Verify role permissions.
+- Verify duplicate transaction prevention.
+- Verify that posted transactions cannot be silently deleted.
+
+Run TypeScript checks, linting, tests, and production builds.
+
+# FINAL INSTRUCTION
+
+Implement all listed Phase 2 functionality using real database operations.
+
+Do not leave any listed module as a decorative UI.
+
+Do not change the agreed sidebar structure without approval.
+
+Do not add unrelated modules.
+
+Do not delete working Phase 1 functionality.
+
+Complete and test modules in the specified sequence. Provide a progress report showing completed modules, tested workflows, outstanding issues, and any business rules requiring confirmation.

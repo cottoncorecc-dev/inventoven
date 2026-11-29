@@ -1,0 +1,196 @@
+"use client";
+
+import React, { useState } from "react";
+import { FiCheckCircle, FiAlertCircle, FiSend } from "react-icons/fi";
+import { useToast } from "@/components/ui/ToastProvider";
+
+export function ContactForm() {
+  const { addToast } = useToast();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    if (name.trim().length < 2) {
+      setErrorMsg("Please enter your full name (at least 2 characters).");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMsg("Please enter a valid email address.");
+      return;
+    }
+    if (subject.trim().length < 2) {
+      setErrorMsg("Please enter a subject.");
+      return;
+    }
+    if (message.trim().length < 10) {
+      setErrorMsg("Please enter a message of at least 10 characters.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "INVENTOVEN",
+        },
+        body: JSON.stringify({ name, email, subject, message }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error || "Unable to send inquiry.");
+        addToast({
+          type: "error",
+          title: "Submission failed",
+          message: data.error || "Unable to send inquiry.",
+        });
+        return;
+      }
+
+      setSuccessMsg(data.message);
+      setName("");
+      setEmail("");
+      setSubject("");
+      setMessage("");
+      addToast({
+        type: "success",
+        title: "Inquiry sent",
+        message: "Devntom Solutions has received your message.",
+      });
+    } catch {
+      setErrorMsg("Network error. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-5"
+    >
+      <h2 className="font-display text-xl font-bold text-slate-900">
+        Send a Message to Devntom Solutions
+      </h2>
+
+      {errorMsg ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-800"
+        >
+          <FiAlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>{errorMsg}</span>
+        </div>
+      ) : null}
+
+      {successMsg ? (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-lg border border-green-200 bg-green-50 p-3.5 text-sm text-green-800"
+        >
+          <FiCheckCircle className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>{successMsg}</span>
+        </div>
+      ) : null}
+
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="contact-name"
+            className="block text-sm font-medium text-slate-800 mb-1.5"
+          >
+            Name <span className="text-red-600">*</span>
+          </label>
+          <input
+            id="contact-name"
+            type="text"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your full name"
+            disabled={submitting}
+            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="contact-email"
+            className="block text-sm font-medium text-slate-800 mb-1.5"
+          >
+            Email <span className="text-red-600">*</span>
+          </label>
+          <input
+            id="contact-email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@company.com"
+            disabled={submitting}
+            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label
+          htmlFor="contact-subject"
+          className="block text-sm font-medium text-slate-800 mb-1.5"
+        >
+          Subject <span className="text-red-600">*</span>
+        </label>
+        <input
+          id="contact-subject"
+          type="text"
+          required
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+          placeholder="How can we help your wholesale business?"
+          disabled={submitting}
+          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
+        />
+      </div>
+
+      <div>
+        <label
+          htmlFor="contact-message"
+          className="block text-sm font-medium text-slate-800 mb-1.5"
+        >
+          Message <span className="text-red-600">*</span>
+        </label>
+        <textarea
+          id="contact-message"
+          required
+          rows={5}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="Share details about your business requirements or inquiry..."
+          disabled={submitting}
+          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
+        />
+      </div>
+
+      <button
+        type="submit"
+        disabled={submitting}
+        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#1E3A5F] disabled:opacity-60 transition-colors"
+      >
+        <FiSend className="h-4 w-4" />
+        <span>{submitting ? "Sending Inquiry..." : "Send Message"}</span>
+      </button>
+    </form>
+  );
+}

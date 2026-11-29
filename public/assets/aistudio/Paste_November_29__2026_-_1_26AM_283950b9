@@ -1,0 +1,1431 @@
+# INVENTOVEN – Complete System Verification & Implementation Checklist
+**Product:** INVENTOVEN  
+**Company:** Devntom Solutions  
+**Technology:** Next.js App Router, TypeScript, Tailwind CSS, MongoDB, Mongoose
+
+## MASTER INSTRUCTION TO AI
+
+Perform a complete audit of the existing INVENTOVEN project.
+
+Your responsibility is to verify that every feature, page, module, database operation, workflow, permission, integration and business rule listed below is actually implemented and functional.
+
+### Mandatory instructions
+
+1. Inspect the entire existing project before making changes.
+2. Do not rebuild the project from scratch.
+3. Do not assume a feature is complete because its page, route, button, form, model or component exists.
+4. Verify every feature through its actual frontend, backend, database and workflow.
+5. Check that every form saves correct information to MongoDB.
+6. Check that every edit, delete, approval, rejection and status change works correctly.
+7. Check that all modules are connected to the same business data.
+8. Do not use fake data, placeholder actions or simulated success messages for real business operations.
+9. Do not remove existing working functionality.
+10. Fix missing, broken, incomplete or insecure functionality.
+11. Do not silently change existing business rules or pricing.
+12. Do not mark anything complete without testing it.
+13. Do not expose passwords, secrets, payment credentials or sensitive customer information in logs.
+14. Keep the existing technology stack and architecture unless a change is necessary and justified.
+15. Use database transactions for operations involving multiple financial or inventory records.
+
+### Verification status
+
+Use these statuses for every checklist item:
+
+- `[PASS]` Implemented and tested successfully.
+- `[FAIL]` Exists but is broken or incorrect.
+- `[MISSING]` Not implemented.
+- `[PARTIAL]` Partially implemented.
+- `[NOT TESTED]` Cannot confirm functionality.
+
+Create a final report containing the status, affected files, issue description, fix applied and test evidence for every failed or missing item.
+
+---
+
+# PART 1 – PROJECT FOUNDATION
+
+## 1. Technology and Architecture
+
+- [ ] Next.js App Router configured correctly.
+- [ ] TypeScript configured with strict type checking.
+- [ ] Tailwind CSS configured correctly.
+- [ ] MongoDB Atlas connection working.
+- [ ] Mongoose models and schemas properly organized.
+- [ ] No unnecessary `src` directory introduced.
+- [ ] npm scripts configured correctly.
+- [ ] Environment variables properly configured.
+- [ ] No hardcoded database credentials or API secrets.
+- [ ] Reusable components and layouts.
+- [ ] Consistent server-side and client-side separation.
+- [ ] Proper loading, error and empty states.
+- [ ] Error handling for database failures.
+- [ ] No unnecessary duplicate models or API endpoints.
+- [ ] No TypeScript errors.
+- [ ] No broken imports or unresolved dependencies.
+- [ ] No unnecessary console errors or warnings.
+- [ ] Production build completes successfully.
+
+## 2. Three Isolated Portals
+
+- [ ] Public SaaS website works independently.
+- [ ] SaaS Super Admin portal works independently.
+- [ ] Business application works independently.
+- [ ] Public order verification works without customer login.
+- [ ] Each portal has its own appropriate layout.
+- [ ] Each portal has correct authentication requirements.
+- [ ] Each portal has correct authorization rules.
+- [ ] Customers cannot access SaaS Admin routes.
+- [ ] SaaS Admin accounts cannot accidentally become business users.
+- [ ] Business users cannot access SaaS Admin functions.
+- [ ] Public verification does not expose private business application routes.
+
+# PART 2 – PUBLIC SAAS WEBSITE
+
+## 3. Marketing Pages
+
+- [ ] Home page `/`
+- [ ] Features page `/features`
+- [ ] Pricing page `/pricing`
+- [ ] About page `/about`
+- [ ] Contact page `/contact`
+- [ ] Terms page `/terms`
+- [ ] Privacy page `/privacy`
+
+Verify:
+
+- [ ] All navigation links work.
+- [ ] All CTA buttons work.
+- [ ] Pricing cards show correct information.
+- [ ] Currency switcher works.
+- [ ] Mobile navigation works.
+- [ ] Forms validate correctly.
+- [ ] Contact inquiries save to MongoDB.
+- [ ] Contact inquiries appear in SaaS Admin.
+- [ ] Website content does not contain placeholder text.
+- [ ] All pages are responsive.
+- [ ] SEO titles and descriptions are configured.
+- [ ] Canonical URLs are correct.
+- [ ] Sitemap and robots.txt are configured.
+- [ ] No broken images or links.
+
+## 4. Pricing and Plans
+
+Verify these exact existing prices:
+
+- [ ] PKR 5,000/month.
+- [ ] PKR 40,000 lifetime.
+- [ ] PKR 70,000 lifetime.
+- [ ] PKR 120,000 lifetime.
+
+Functional checks:
+
+- [ ] Monthly subscription is recurring where supported.
+- [ ] Lifetime subscriptions are one-time purchases.
+- [ ] Currency selector supports PKR, USD, GBP, SAR and AED.
+- [ ] Default currency is PKR.
+- [ ] Currency conversion/display logic is correct.
+- [ ] Actual payment currency is clearly displayed.
+- [ ] Gateway-supported currencies are validated.
+- [ ] Plan prices are configurable through SaaS Admin.
+- [ ] Plan changes do not silently modify existing customer agreements.
+- [ ] Plan feature and limit configuration is saved correctly.
+- [ ] Checkout uses the correct selected plan.
+
+Do not invent plan names, feature limits or subscription benefits that have not been configured.
+
+# PART 3 – AUTHENTICATION AND ONBOARDING
+
+## 5. Customer Registration
+
+- [ ] Registration page works.
+- [ ] Email/password registration works.
+- [ ] Google OAuth works.
+- [ ] Email validation works.
+- [ ] Password validation works.
+- [ ] Passwords are securely hashed.
+- [ ] Duplicate email registration is prevented.
+- [ ] Show/hide password works.
+- [ ] Loading and error states work.
+- [ ] Duplicate form submission is prevented.
+- [ ] User record is created correctly.
+- [ ] Business workspace is created correctly.
+- [ ] Owner membership is created correctly.
+- [ ] Default owner permissions are assigned.
+- [ ] Seven-day free trial activates automatically.
+- [ ] Trial start and expiry timestamps are correct.
+- [ ] Repeat-trial fingerprinting works as intended.
+- [ ] Fingerprinting does not expose sensitive personal information.
+- [ ] Registration cannot create unauthorized admin accounts.
+- [ ] Registration redirects to the correct workspace.
+
+## 6. Login and Sessions
+
+- [ ] Customer login works.
+- [ ] Google login works.
+- [ ] SaaS Admin login works separately.
+- [ ] Invalid credentials are rejected.
+- [ ] Session creation works.
+- [ ] Session expiration works.
+- [ ] Logout works.
+- [ ] Protected routes reject unauthenticated users.
+- [ ] Session revocation works where supported.
+- [ ] Password reset works.
+- [ ] Password reset tokens expire.
+- [ ] Password reset tokens cannot be reused.
+- [ ] Secure cookies are configured for production.
+- [ ] Session fixation and account enumeration protections are considered.
+- [ ] Rate limiting exists for login and sensitive authentication endpoints.
+
+## 7. Workspace Switcher
+
+- [ ] `/select-workspace` loads correctly.
+- [ ] Users see only businesses they belong to.
+- [ ] Workspace selection works.
+- [ ] Membership is validated on the server.
+- [ ] Switching workspaces changes the active business context.
+- [ ] Previous workspace data cannot leak into the new workspace.
+- [ ] Users without membership cannot access a workspace.
+
+# PART 4 – SAAS SUBSCRIPTIONS AND BILLING
+
+## 8. Trial Management
+
+- [ ] New eligible customers receive seven days.
+- [ ] Trial expiry is calculated correctly.
+- [ ] Trial status updates automatically.
+- [ ] Expired trial users are handled correctly.
+- [ ] Trial data is preserved after expiry.
+- [ ] Protected operations are restricted after expiry according to policy.
+- [ ] Upgrade option remains available.
+- [ ] Trial notifications work.
+- [ ] Trial expiry notifications work.
+- [ ] Repeat-trial prevention works.
+- [ ] Trial extensions require authorized admin action.
+- [ ] Trial history is recorded.
+
+## 9. Checkout and Payments
+
+- [ ] `/checkout` works.
+- [ ] Selected plan and amount are correct.
+- [ ] Customer and business information is correct.
+- [ ] Stripe integration is configured correctly.
+- [ ] GoPayFast integration is configured correctly.
+- [ ] Manual bank transfer works.
+- [ ] Payment records are created correctly.
+- [ ] Payment references are unique where required.
+- [ ] Payment statuses are accurate.
+- [ ] Failed payments are handled.
+- [ ] Cancelled payments are handled.
+- [ ] Duplicate payment submissions are prevented.
+- [ ] Webhook signatures are verified.
+- [ ] Webhook events are idempotent.
+- [ ] Payment activation depends on trusted server-side confirmation.
+- [ ] Frontend success redirects cannot independently activate subscriptions.
+- [ ] Refunds and cancellations are recorded correctly.
+- [ ] Monthly renewal logic is correct.
+- [ ] Lifetime subscriptions never renew automatically.
+- [ ] Payment history is available to authorized admins.
+
+## 10. Manual Bank Transfer
+
+- [ ] Customer can view bank transfer instructions.
+- [ ] Receipt upload works through Cloudinary.
+- [ ] Uploaded receipt is associated with the correct payment.
+- [ ] File type and size are validated.
+- [ ] Private receipt access is protected.
+- [ ] SaaS Admin can inspect receipts securely.
+- [ ] Admin can approve payments.
+- [ ] Admin can reject payments.
+- [ ] Rejection reason is recorded.
+- [ ] Approval activates the correct subscription.
+- [ ] Rejection does not activate a subscription.
+- [ ] Duplicate approval is prevented.
+- [ ] Payment audit trail is maintained.
+- [ ] Customer receives status notification.
+
+# PART 5 – SAAS SUPER ADMIN PANEL
+
+## 11. Admin Authentication and Security
+
+- [ ] `/saas-admin/login` works.
+- [ ] Customer credentials cannot access SaaS Admin.
+- [ ] Public registration cannot create SaaS Admin accounts.
+- [ ] Admin roles and permissions are enforced server-side.
+- [ ] Admin sessions are protected.
+- [ ] Admin logout works.
+- [ ] Failed login attempts are handled safely.
+- [ ] Sensitive actions are audited.
+
+## 12. Admin Dashboard
+
+- [ ] Total customers.
+- [ ] Total businesses.
+- [ ] Active businesses.
+- [ ] Suspended businesses.
+- [ ] Active subscriptions.
+- [ ] Free trials.
+- [ ] Expired subscriptions.
+- [ ] Monthly revenue.
+- [ ] Lifetime revenue.
+- [ ] Pending payments.
+- [ ] Approved payments.
+- [ ] Rejected payments.
+- [ ] Registration statistics.
+- [ ] Subscription statistics.
+- [ ] Revenue charts.
+- [ ] Date filters.
+- [ ] All statistics use real database data.
+
+## 13. Business and Customer Management
+
+- [ ] All customers.
+- [ ] Registered businesses.
+- [ ] Business details.
+- [ ] Business subscription information.
+- [ ] Active accounts.
+- [ ] Suspended accounts.
+- [ ] Business search and filters.
+- [ ] Business details view.
+- [ ] Account suspension.
+- [ ] Account reactivation.
+- [ ] Customer status tracking.
+- [ ] Business subscription history.
+- [ ] Admin actions recorded in audit logs.
+
+## 14. Plans and Pricing Management
+
+- [ ] View all plans.
+- [ ] Create plans.
+- [ ] Edit plans.
+- [ ] Activate/deactivate plans.
+- [ ] Configure monthly plans.
+- [ ] Configure lifetime plans.
+- [ ] Configure plan features.
+- [ ] Configure plan limits.
+- [ ] Configure currency prices.
+- [ ] Validate prices.
+- [ ] Preserve existing customer subscription agreements.
+
+## 15. Payment Management
+
+- [ ] All payments.
+- [ ] Stripe payments.
+- [ ] GoPayFast payments.
+- [ ] Manual payments.
+- [ ] Pending approvals.
+- [ ] Approved payments.
+- [ ] Rejected payments.
+- [ ] Refund records.
+- [ ] Payment details.
+- [ ] Payment search and filtering.
+- [ ] Secure receipt inspection.
+- [ ] Payment approval and rejection.
+- [ ] Payment history and audit logs.
+
+## 16. Admin Website Management
+
+- [ ] Home page content.
+- [ ] Features page content.
+- [ ] About page content.
+- [ ] Contact page content.
+- [ ] Pricing page content.
+- [ ] FAQs.
+- [ ] Content editing saves correctly.
+- [ ] Content changes display on the public website.
+- [ ] Only authorized admins can edit content.
+
+## 17. Remaining SaaS Admin Features
+
+- [ ] Trial management.
+- [ ] Trial settings.
+- [ ] Supported currencies.
+- [ ] Exchange rate management.
+- [ ] Default currency.
+- [ ] Email templates.
+- [ ] Payment notifications.
+- [ ] Trial expiry notifications.
+- [ ] Subscription notifications.
+- [ ] Revenue reports.
+- [ ] Customer reports.
+- [ ] Subscription reports.
+- [ ] Payment reports.
+- [ ] Trial conversion reports.
+- [ ] Admin users.
+- [ ] Admin roles and permissions.
+- [ ] Admin activity logs.
+- [ ] Company information.
+- [ ] Payment gateway settings.
+- [ ] Bank details.
+- [ ] Email settings.
+- [ ] Security settings.
+- [ ] System settings.
+
+# PART 6 – BUSINESS APPLICATION
+
+## 18. Business Dashboard
+
+- [ ] Total products.
+- [ ] Total stock quantity.
+- [ ] Stock valuation.
+- [ ] Today's sales.
+- [ ] Monthly sales.
+- [ ] Purchase totals.
+- [ ] Gross profit.
+- [ ] Customer receivables.
+- [ ] Supplier payables.
+- [ ] Low-stock alerts.
+- [ ] Out-of-stock alerts.
+- [ ] Pending order verifications.
+- [ ] Pending returns.
+- [ ] Top products.
+- [ ] Salesman performance.
+- [ ] Recent orders.
+- [ ] Recent purchases.
+- [ ] Recent payments.
+- [ ] Date filters.
+- [ ] All figures match actual database records.
+
+# PART 7 – PRODUCTS AND INVENTORY
+
+## 19. Categories, Brands and Units
+
+- [ ] Category CRUD.
+- [ ] Brand CRUD.
+- [ ] Unit CRUD.
+- [ ] Activate/deactivate records.
+- [ ] Search and filtering.
+- [ ] Duplicate prevention.
+- [ ] Unit conversion configuration.
+- [ ] Piece, pack, box, carton, kg, gram and litre support where configured.
+- [ ] Conversion calculations are accurate.
+- [ ] Existing product references are protected when records are changed.
+
+## 20. Products
+
+- [ ] Create product.
+- [ ] View product.
+- [ ] Edit product.
+- [ ] Archive/deactivate product.
+- [ ] Product name.
+- [ ] SKU.
+- [ ] Product code.
+- [ ] Barcode.
+- [ ] Category.
+- [ ] Brand.
+- [ ] Unit.
+- [ ] Description.
+- [ ] Purchase cost.
+- [ ] Selling price.
+- [ ] Minimum stock.
+- [ ] Opening stock.
+- [ ] Product image.
+- [ ] Unique identifiers.
+- [ ] Search and filters.
+- [ ] Pagination.
+- [ ] CSV import.
+- [ ] CSV export.
+- [ ] Import validation and error reporting.
+- [ ] Opening stock creates a traceable batch.
+- [ ] Historical sales are not altered by product price edits.
+
+## 21. Batch Inventory
+
+- [ ] Every confirmed purchase receipt creates appropriate batches.
+- [ ] Unique batch number.
+- [ ] Product reference.
+- [ ] Supplier reference.
+- [ ] Purchase invoice reference.
+- [ ] Purchase date.
+- [ ] Received quantity.
+- [ ] Remaining quantity.
+- [ ] Reserved quantity.
+- [ ] Unit purchase cost.
+- [ ] Additional costs.
+- [ ] Landed unit cost.
+- [ ] Total batch cost.
+- [ ] Selling price reference.
+- [ ] Batch status.
+- [ ] Batch search and filters.
+- [ ] Batch movement history.
+- [ ] Batch-wise sales history.
+- [ ] FIFO allocation works.
+- [ ] Authorized FIFO override works.
+- [ ] Override reason is mandatory.
+- [ ] Override user is recorded.
+- [ ] Historical batch costs cannot be silently edited.
+- [ ] No negative batch quantities unless explicitly permitted.
+
+## 22. Stock Management
+
+- [ ] Stock overview.
+- [ ] Available stock.
+- [ ] Reserved stock.
+- [ ] Damaged stock.
+- [ ] Inspection stock.
+- [ ] Expired stock.
+- [ ] Stock valuation.
+- [ ] Stock adjustments.
+- [ ] Adjustment reasons.
+- [ ] Before and after quantities.
+- [ ] User and timestamp recorded.
+- [ ] Stock movement history.
+- [ ] Low-stock alerts.
+- [ ] Damaged-stock records.
+- [ ] Expired-stock records.
+- [ ] Quarantine and release workflow.
+- [ ] Prevent sale of unavailable stock.
+- [ ] Prevent unauthorized stock adjustments.
+
+# PART 8 – PURCHASES AND SUPPLIERS
+
+## 23. Supplier Management
+
+- [ ] Create supplier.
+- [ ] Edit supplier.
+- [ ] View supplier.
+- [ ] Supplier contact information.
+- [ ] Opening balance.
+- [ ] Supplier status.
+- [ ] Purchase history.
+- [ ] Supplier ledger.
+- [ ] Supplier payments.
+- [ ] Outstanding payable.
+- [ ] Supplier search and filters.
+
+## 24. Purchases
+
+- [ ] Create purchase.
+- [ ] Select supplier.
+- [ ] Purchase invoice number.
+- [ ] Purchase date.
+- [ ] Due date.
+- [ ] Add multiple products.
+- [ ] Quantities.
+- [ ] Unit costs.
+- [ ] Discounts.
+- [ ] Taxes.
+- [ ] Freight costs.
+- [ ] Additional expenses.
+- [ ] Total amount.
+- [ ] Paid amount.
+- [ ] Outstanding amount.
+- [ ] Payment method.
+- [ ] Notes and attachments.
+- [ ] Draft purchase.
+- [ ] Confirm purchase.
+- [ ] Purchase history.
+- [ ] Printable purchase bill.
+
+## 25. Purchase Orders and Receiving
+
+- [ ] Create purchase order.
+- [ ] Edit purchase order.
+- [ ] Cancel purchase order.
+- [ ] Partial receiving.
+- [ ] Full receiving.
+- [ ] Track ordered quantities.
+- [ ] Track received quantities.
+- [ ] Prevent receiving more than permitted.
+- [ ] Draft orders do not increase stock.
+- [ ] Confirmed receipts create batches.
+- [ ] Additional costs distribute correctly.
+- [ ] Landed cost calculation is accurate.
+- [ ] Supplier payable is updated.
+- [ ] Supplier ledger is updated.
+- [ ] Purchase payments are recorded.
+- [ ] Prevent duplicate stock receiving.
+
+# PART 9 – CUSTOMERS AND SALES
+
+## 26. Customer and Shop Management
+
+- [ ] Create customer.
+- [ ] Edit customer.
+- [ ] Customer details.
+- [ ] Shop name.
+- [ ] Owner name.
+- [ ] Phone and WhatsApp.
+- [ ] Email.
+- [ ] Address.
+- [ ] Area.
+- [ ] Opening balance.
+- [ ] Credit limit.
+- [ ] Payment terms.
+- [ ] Assigned salesman.
+- [ ] Notes.
+- [ ] Customer status.
+- [ ] CSV import/export.
+- [ ] Customer purchase history.
+- [ ] Customer payment history.
+- [ ] Customer ledger.
+- [ ] Outstanding balances.
+- [ ] Receivable aging.
+
+## 27. Sales Orders
+
+- [ ] Create order.
+- [ ] Select customer.
+- [ ] Assign salesman.
+- [ ] Add products.
+- [ ] Set quantities.
+- [ ] Set selling prices.
+- [ ] Apply discounts.
+- [ ] Apply taxes.
+- [ ] Calculate totals.
+- [ ] Check credit limits.
+- [ ] Check salesman discount limits.
+- [ ] Draft orders.
+- [ ] Pending orders.
+- [ ] Confirmed orders.
+- [ ] Dispatched orders.
+- [ ] Completed orders.
+- [ ] Cancelled orders.
+- [ ] Order status history.
+- [ ] Order search and filtering.
+- [ ] Prevent duplicate stock deduction.
+- [ ] Prevent unauthorized price changes.
+
+## 28. Sales Invoices
+
+- [ ] Automatically generated invoice number.
+- [ ] Unique invoice sequence per business.
+- [ ] Correct customer details.
+- [ ] Correct product details.
+- [ ] Correct quantities.
+- [ ] Correct selling prices.
+- [ ] Correct discounts and taxes.
+- [ ] Correct totals.
+- [ ] Correct paid amount.
+- [ ] Correct outstanding balance.
+- [ ] Correct payment terms.
+- [ ] Batch-level COGS.
+- [ ] Gross profit calculation.
+- [ ] Printable invoice.
+- [ ] PDF generation where implemented.
+- [ ] Invoice history.
+- [ ] Signed invoice where verification is required.
+- [ ] No duplicate invoice generation.
+
+# PART 10 – SALESMEN AND POS
+
+## 29. Salesmen
+
+- [ ] Create salesman.
+- [ ] Edit salesman.
+- [ ] Activate/deactivate salesman.
+- [ ] Assign login credentials.
+- [ ] Assign permissions.
+- [ ] Configure discount limits.
+- [ ] Configure sales targets.
+- [ ] View salesman orders.
+- [ ] View salesman performance.
+- [ ] View collections.
+- [ ] View outstanding amounts.
+
+## 30. POS
+
+- [ ] POS terminal loads.
+- [ ] Search by product name.
+- [ ] Search by SKU.
+- [ ] Barcode scanning.
+- [ ] Product quick add.
+- [ ] Customer selection.
+- [ ] Quick customer creation.
+- [ ] Cart management.
+- [ ] Quantity changes.
+- [ ] Discount authorization.
+- [ ] Cash checkout.
+- [ ] Credit checkout.
+- [ ] Stock validation.
+- [ ] Correct batch allocation.
+- [ ] Save order.
+- [ ] Generate receipt.
+- [ ] Print receipt.
+- [ ] Update customer ledger.
+- [ ] Prevent duplicate checkout.
+- [ ] Prevent unauthorized discounts.
+
+## 31. Salesman Cash Handovers
+
+- [ ] Salesman submits cash handover.
+- [ ] Amount is validated.
+- [ ] Handover reference generated.
+- [ ] Owner/Manager reviews handover.
+- [ ] Approval works.
+- [ ] Rejection works.
+- [ ] Rejection reason recorded.
+- [ ] Cash records updated only after valid approval.
+- [ ] Handover history maintained.
+- [ ] No duplicate cash collection entries.
+
+# PART 11 – PUBLIC ORDER VERIFICATION
+
+## 32. Verification Links
+
+- [ ] `/verify-order/[token]` works without login.
+- [ ] Secure random token generated.
+- [ ] Only token hash stored where designed.
+- [ ] SHA-256 verification works.
+- [ ] Link expires after 72 hours.
+- [ ] Expired tokens are rejected.
+- [ ] Single-use token is enforced.
+- [ ] Token cannot be guessed easily.
+- [ ] Token cannot be reused after completion.
+- [ ] Link belongs to the correct business and order.
+- [ ] No cross-business order access.
+- [ ] WhatsApp sharing works.
+- [ ] Copy-link works.
+
+## 33. Shop Owner Verification
+
+- [ ] Shop owner can view business information.
+- [ ] Order number displayed.
+- [ ] Invoice details displayed.
+- [ ] Products and quantities displayed.
+- [ ] Prices displayed correctly.
+- [ ] Discounts displayed.
+- [ ] Total displayed.
+- [ ] Previous balance displayed.
+- [ ] Current order amount displayed.
+- [ ] Updated outstanding displayed.
+- [ ] Terms and conditions displayed.
+- [ ] Accept terms option.
+- [ ] Customer name input.
+- [ ] HTML5 signature canvas works.
+- [ ] Signature can be cleared.
+- [ ] Signature is saved securely.
+- [ ] Approve order works.
+- [ ] Reject order works.
+- [ ] Rejection comments are saved.
+- [ ] Approval timestamp is recorded.
+- [ ] Rejection timestamp is recorded.
+- [ ] Duplicate approval is prevented.
+- [ ] Notifications are generated.
+- [ ] Signed invoice is accessible to authorized business users.
+
+## 34. Verification Policy
+
+- [ ] `requireOrderVerification` setting works.
+- [ ] Required verification cannot be bypassed by unauthorized users.
+- [ ] Direct-confirmation workflow works only when permitted.
+- [ ] Owner/Manager exceptions follow configured policy.
+- [ ] Pending orders do not become confirmed without the required approval.
+- [ ] Verification status and order status remain synchronized.
+
+# PART 12 – SALES RETURNS
+
+## 35. Return Management
+
+- [ ] Create return.
+- [ ] Select original invoice.
+- [ ] Select original products.
+- [ ] Select return quantities.
+- [ ] Select return reason.
+- [ ] Select product condition.
+- [ ] Add notes.
+- [ ] Attach evidence where supported.
+- [ ] Validate previously returned quantities.
+- [ ] Prevent returning more than sold quantity.
+- [ ] Pending return status.
+- [ ] Approved return status.
+- [ ] Rejected return status.
+- [ ] Completed return status.
+- [ ] Reviewer recorded.
+- [ ] Review reason recorded.
+- [ ] Approval timestamp recorded.
+- [ ] Rejection timestamp recorded.
+
+## 36. Return Financial and Stock Effects
+
+- [ ] Resalable stock returns to the correct original batch.
+- [ ] Original batch cost is preserved.
+- [ ] Damaged stock goes to quarantine.
+- [ ] Expired stock goes to quarantine.
+- [ ] Inspection-required stock remains unavailable for sale.
+- [ ] Approved return reverses correct batch COGS.
+- [ ] Customer balance is updated.
+- [ ] Invoice outstanding is updated.
+- [ ] Credit note is generated.
+- [ ] Refund is recorded where applicable.
+- [ ] Return history is maintained.
+- [ ] Duplicate return processing is prevented.
+
+# PART 13 – CUSTOMER PAYMENTS AND SUPPLIER PAYMENTS
+
+## 37. Customer Payments
+
+- [ ] Create customer payment.
+- [ ] Select customer.
+- [ ] Select invoice.
+- [ ] Full payment.
+- [ ] Partial payment.
+- [ ] FIFO invoice allocation.
+- [ ] Manual invoice allocation.
+- [ ] Payment method.
+- [ ] Reference number.
+- [ ] Payment date.
+- [ ] Printable receipt.
+- [ ] Customer ledger updated.
+- [ ] Invoice balance updated.
+- [ ] Aging balances updated.
+- [ ] Prevent over-allocation.
+- [ ] Prevent duplicate payment entries.
+
+## 38. Supplier Payments
+
+- [ ] Create supplier payment.
+- [ ] Select supplier.
+- [ ] Select purchase invoice.
+- [ ] Partial payment.
+- [ ] Full payment.
+- [ ] Payment allocation.
+- [ ] Payment method.
+- [ ] Reference number.
+- [ ] Printable receipt.
+- [ ] Supplier ledger updated.
+- [ ] Outstanding payable updated.
+- [ ] Prevent duplicate payments.
+
+# PART 14 – ACCOUNTS AND FINANCE
+
+## 39. Financial Overview
+
+- [ ] Sales totals.
+- [ ] Purchase totals.
+- [ ] Cash received.
+- [ ] Customer receivables.
+- [ ] Supplier payables.
+- [ ] Expenses.
+- [ ] Gross profit.
+- [ ] Net operating result where supported.
+- [ ] Cash flow where supported.
+- [ ] Date filtering.
+- [ ] All figures reconcile with source transactions.
+
+## 40. Expenses
+
+- [ ] Create expense.
+- [ ] Edit expense subject to policy.
+- [ ] Expense categories.
+- [ ] Expense date.
+- [ ] Amount.
+- [ ] Payment method.
+- [ ] Description.
+- [ ] Receipt attachment.
+- [ ] Expense history.
+- [ ] Controlled reversal.
+- [ ] No silent deletion of posted financial records.
+
+## 41. Financial Transactions
+
+- [ ] Sales transactions.
+- [ ] Purchase transactions.
+- [ ] Customer payments.
+- [ ] Supplier payments.
+- [ ] Returns.
+- [ ] Expenses.
+- [ ] Stock adjustments where financially relevant.
+- [ ] Refunds.
+- [ ] Credit notes.
+- [ ] Debit/credit records where applicable.
+- [ ] Correct references.
+- [ ] Correct transaction dates.
+- [ ] Correct amounts.
+- [ ] No duplicate entries.
+- [ ] Reversal records preserve original transaction history.
+
+# PART 15 – REPORTS AND ANALYTICS
+
+## 42. Verify All Ten Reports
+
+- [ ] Sales Report.
+- [ ] Purchase Report.
+- [ ] Batch Profit Report.
+- [ ] Product Profit Report.
+- [ ] Stock Valuation Report.
+- [ ] Sales Returns Report.
+- [ ] Customer Report.
+- [ ] Supplier Report.
+- [ ] Salesman Report.
+- [ ] Expense Report.
+
+For each report:
+
+- [ ] Real database data.
+- [ ] Date filters.
+- [ ] Search.
+- [ ] Sorting.
+- [ ] Pagination.
+- [ ] Correct calculations.
+- [ ] CSV export.
+- [ ] Print support.
+- [ ] Empty state.
+- [ ] Correct business isolation.
+- [ ] Consistency with dashboard totals.
+
+## 43. Financial and Inventory Report Accuracy
+
+- [ ] Batch-wise profit uses actual batch costs.
+- [ ] Product-wise profit includes correct COGS.
+- [ ] Returned quantities are accounted for.
+- [ ] Damaged stock is valued correctly according to policy.
+- [ ] Inspection stock is separated.
+- [ ] Stock valuation uses appropriate cost basis.
+- [ ] Outstanding balances reconcile with ledgers.
+- [ ] Reports do not double-count transactions.
+
+# PART 16 – USERS AND PERMISSIONS
+
+## 44. Business User Management
+
+- [ ] All users.
+- [ ] Add user.
+- [ ] Edit user.
+- [ ] Activate/deactivate user.
+- [ ] Owner role.
+- [ ] Manager role.
+- [ ] Salesman role.
+- [ ] Granular permissions.
+- [ ] Module-level permissions.
+- [ ] Action-level permissions.
+- [ ] User invitation or account creation.
+- [ ] Correct business membership.
+- [ ] Role changes take effect.
+- [ ] Unauthorized actions are rejected server-side.
+
+## 45. Permission Testing
+
+Test every role against every important action:
+
+- [ ] View.
+- [ ] Create.
+- [ ] Edit.
+- [ ] Delete/archive.
+- [ ] Approve.
+- [ ] Reject.
+- [ ] Export.
+- [ ] Print.
+- [ ] Adjust stock.
+- [ ] Override FIFO.
+- [ ] Change selling price.
+- [ ] Apply discounts.
+- [ ] View financial information.
+- [ ] Manage users.
+- [ ] Change business settings.
+
+The actual permissions must follow the configured role policy. Do not assume every role has access to all actions.
+
+# PART 17 – ACTIVITY LOGS AND SETTINGS
+
+## 46. Activity Logs
+
+- [ ] Login records.
+- [ ] Logout records.
+- [ ] Failed login records where appropriate.
+- [ ] User creation records.
+- [ ] User updates.
+- [ ] Role changes.
+- [ ] Product changes.
+- [ ] Stock adjustments.
+- [ ] Purchase records.
+- [ ] Sales records.
+- [ ] Payment records.
+- [ ] Return approvals.
+- [ ] Order verification.
+- [ ] FIFO overrides.
+- [ ] Settings changes.
+- [ ] Previous and new values where appropriate.
+- [ ] User identity.
+- [ ] Business identity.
+- [ ] Timestamp.
+- [ ] Logs protected from ordinary editing/deletion.
+
+## 47. Business Settings
+
+- [ ] Business profile.
+- [ ] Business name.
+- [ ] Logo.
+- [ ] Contact details.
+- [ ] Address.
+- [ ] Registration information.
+- [ ] Default currency.
+- [ ] Time zone.
+- [ ] Invoice prefix.
+- [ ] Invoice numbering.
+- [ ] Invoice logo.
+- [ ] Invoice footer.
+- [ ] Invoice fields.
+- [ ] Terms and conditions.
+- [ ] `allowNegativeStock`.
+- [ ] `allowFifoOverride`.
+- [ ] `requireOrderVerification`.
+- [ ] Settings save correctly.
+- [ ] Settings affect actual business workflows.
+- [ ] Unauthorized users cannot change settings.
+
+## 48. Backup and Restore
+
+- [ ] JSON backup generation.
+- [ ] Correct business data selection.
+- [ ] Backup integrity validation.
+- [ ] Backup download.
+- [ ] Restore upload.
+- [ ] File validation.
+- [ ] Schema validation.
+- [ ] Business ownership validation.
+- [ ] Duplicate handling.
+- [ ] Restore confirmation.
+- [ ] Restore audit log.
+- [ ] Failed restore rollback.
+- [ ] No accidental overwrite of unrelated business data.
+- [ ] Backup access restricted to authorized users.
+
+# PART 18 – MULTI-TENANT SECURITY
+
+## 49. Business Data Isolation
+
+This is one of the most important parts of INVENTOVEN.
+
+- [ ] Every business-owned record includes `businessId`.
+- [ ] All database queries enforce business ownership.
+- [ ] Server Actions enforce business ownership.
+- [ ] Route Handlers enforce business ownership.
+- [ ] Dashboard queries enforce business ownership.
+- [ ] Reports enforce business ownership.
+- [ ] Search results enforce business ownership.
+- [ ] CSV exports enforce business ownership.
+- [ ] Invoice access enforces business ownership.
+- [ ] Batch access enforces business ownership.
+- [ ] Customer and supplier records enforce business ownership.
+- [ ] Activity logs enforce business ownership.
+- [ ] Backup and restore enforce business ownership.
+- [ ] Workspace switching enforces membership.
+- [ ] User cannot change `businessId` through manipulated requests.
+- [ ] User cannot access another business by guessing record IDs.
+- [ ] Public verification exposes only the intended order information.
+- [ ] SaaS Admin access follows separate platform-level authorization.
+
+Perform an actual cross-tenant security test using two separate business accounts. Attempt to access, edit, delete, export and view each other's records. Every unauthorized request must be rejected.
+
+# PART 19 – DATA INTEGRITY AND BUSINESS RULES
+
+## 50. Inventory Integrity
+
+- [ ] Every stock movement has a traceable record.
+- [ ] Every confirmed purchase receipt creates the correct batch quantities.
+- [ ] FIFO is the default allocation method.
+- [ ] Actual batch allocations are saved.
+- [ ] Historical costs remain immutable.
+- [ ] Draft purchases do not increase stock.
+- [ ] Draft orders do not deduct stock.
+- [ ] Reservations are handled consistently.
+- [ ] Confirmed/fulfilled orders do not deduct stock twice.
+- [ ] Returns restore the correct inventory.
+- [ ] Damaged and expired goods are not saleable.
+- [ ] Stock adjustments are audited.
+- [ ] Negative stock policy is enforced.
+
+## 51. Financial Integrity
+
+- [ ] Decimal-safe monetary calculations.
+- [ ] No floating-point currency errors.
+- [ ] Correct invoice totals.
+- [ ] Correct purchase totals.
+- [ ] Correct payment allocations.
+- [ ] Correct outstanding balances.
+- [ ] Correct customer ledger.
+- [ ] Correct supplier ledger.
+- [ ] Correct gross profit.
+- [ ] Correct return adjustments.
+- [ ] Correct expense records.
+- [ ] No duplicate financial transactions.
+- [ ] Posted transactions are reversed rather than silently deleted.
+- [ ] All financial changes have an audit trail.
+
+## 52. Database Integrity
+
+- [ ] Required fields validated.
+- [ ] Unique indexes configured where needed.
+- [ ] Compound indexes include business scoping where appropriate.
+- [ ] Referential integrity checked.
+- [ ] Orphaned records handled.
+- [ ] Duplicate invoices prevented.
+- [ ] Duplicate payments prevented.
+- [ ] Duplicate batch deductions prevented.
+- [ ] Database transactions used for critical operations.
+- [ ] Concurrent stock updates tested.
+- [ ] Failed multi-record operations roll back correctly.
+- [ ] Connection reuse and error recovery work.
+
+# PART 20 – NOTIFICATIONS AND INTEGRATIONS
+
+## 53. Notifications
+
+- [ ] Registration notifications.
+- [ ] Payment notifications.
+- [ ] Payment approval notifications.
+- [ ] Payment rejection notifications.
+- [ ] Trial expiry notifications.
+- [ ] Subscription notifications.
+- [ ] Order verification notifications.
+- [ ] Order approval notifications.
+- [ ] Order rejection notifications.
+- [ ] Return notifications where configured.
+- [ ] Notification history.
+- [ ] Correct recipients.
+- [ ] No duplicate notifications for repeated webhook events.
+
+## 54. Cloudinary
+
+- [ ] Upload configuration.
+- [ ] Product image uploads.
+- [ ] Business logo uploads.
+- [ ] Bank receipt uploads.
+- [ ] Expense receipt uploads where supported.
+- [ ] File size restrictions.
+- [ ] MIME type validation.
+- [ ] Secure access to private documents.
+- [ ] Deletion and replacement policies.
+- [ ] No exposed API secrets.
+- [ ] Failed uploads handled correctly.
+
+# PART 21 – USER INTERFACE AND EXPERIENCE
+
+## 55. Design Consistency
+
+- [ ] Modern professional SaaS interface.
+- [ ] Plain solid colors only.
+- [ ] No gradients.
+- [ ] React Icons exclusively.
+- [ ] Consistent typography.
+- [ ] Consistent spacing.
+- [ ] Consistent buttons.
+- [ ] Consistent forms.
+- [ ] Consistent tables.
+- [ ] Consistent cards.
+- [ ] Consistent modals and dialogs.
+- [ ] Consistent status badges.
+- [ ] Responsive sidebar.
+- [ ] Correct mobile navigation.
+- [ ] No horizontal overflow.
+- [ ] No broken layouts.
+
+## 56. Form and Interaction Quality
+
+- [ ] Required field indicators.
+- [ ] Correct input types.
+- [ ] Validation messages.
+- [ ] Password visibility controls.
+- [ ] Loading indicators.
+- [ ] Disabled states during submission.
+- [ ] Success notifications.
+- [ ] Error notifications.
+- [ ] Confirmation before destructive actions.
+- [ ] Empty states.
+- [ ] Search functionality.
+- [ ] Filters.
+- [ ] Pagination.
+- [ ] Sorting.
+- [ ] Accessible labels.
+- [ ] Keyboard navigation.
+- [ ] Focus indicators.
+- [ ] No buttons without working actions.
+- [ ] No dead links.
+- [ ] No placeholder pages pretending to be complete.
+
+# PART 22 – PERFORMANCE AND PRODUCTION READINESS
+
+## 57. Performance
+
+- [ ] Database indexes optimized.
+- [ ] Pagination used for large datasets.
+- [ ] No unnecessary full collection queries.
+- [ ] No unnecessary repeated database requests.
+- [ ] Efficient dashboard aggregation.
+- [ ] Efficient reports.
+- [ ] Images optimized.
+- [ ] Large components loaded appropriately.
+- [ ] No memory leaks from subscriptions or listeners.
+- [ ] No excessive client-side rendering.
+- [ ] Appropriate caching and revalidation.
+- [ ] Critical financial and inventory data is never served from unsafe stale caches.
+
+## 58. Security
+
+- [ ] Environment secrets protected.
+- [ ] Authentication endpoints rate-limited.
+- [ ] Sensitive actions rate-limited where appropriate.
+- [ ] Server-side input validation.
+- [ ] XSS protection.
+- [ ] CSRF protection where applicable.
+- [ ] Secure session configuration.
+- [ ] OAuth redirect validation.
+- [ ] Payment webhook verification.
+- [ ] Upload validation.
+- [ ] No unauthorized API access.
+- [ ] No sensitive information in error responses.
+- [ ] No password or token logging.
+- [ ] Dependencies checked for known vulnerabilities.
+- [ ] Production error handling configured.
+
+## 59. SEO and Accessibility
+
+- [ ] Public page metadata.
+- [ ] Unique page titles.
+- [ ] Meta descriptions.
+- [ ] Open Graph metadata.
+- [ ] Canonical URLs.
+- [ ] Sitemap.
+- [ ] Robots.txt.
+- [ ] Correct heading hierarchy.
+- [ ] Image alt text.
+- [ ] Accessible forms.
+- [ ] Keyboard accessibility.
+- [ ] Appropriate contrast.
+- [ ] No indexing of private admin or business pages.
+
+# PART 23 – COMPLETE END-TO-END TESTING
+
+The AI must execute these workflows using test accounts and real database operations.
+
+## Test 1 – New Customer Registration
+
+- [ ] Register a new customer.
+- [ ] Create a business workspace.
+- [ ] Create owner membership.
+- [ ] Activate seven-day trial.
+- [ ] Login.
+- [ ] Select workspace.
+- [ ] Access business dashboard.
+
+## Test 2 – Complete Purchase Workflow
+
+- [ ] Create supplier.
+- [ ] Create products.
+- [ ] Create purchase.
+- [ ] Add freight and additional costs.
+- [ ] Receive goods.
+- [ ] Generate batches.
+- [ ] Verify landed costs.
+- [ ] Verify stock quantity.
+- [ ] Verify supplier ledger.
+
+## Test 3 – FIFO Sales Workflow
+
+- [ ] Purchase the same product at two different costs.
+- [ ] Create an order.
+- [ ] Allocate stock through FIFO.
+- [ ] Generate invoice.
+- [ ] Verify exact batch allocations.
+- [ ] Verify COGS.
+- [ ] Verify gross profit.
+- [ ] Verify stock reduction.
+- [ ] Verify customer ledger.
+
+## Test 4 – Order Verification
+
+- [ ] Create an order requiring verification.
+- [ ] Generate verification link.
+- [ ] Open without login.
+- [ ] Review order.
+- [ ] Accept terms.
+- [ ] Sign.
+- [ ] Approve.
+- [ ] Verify order confirmation.
+- [ ] Verify invoice and stock allocation.
+- [ ] Attempt token reuse and confirm rejection.
+
+## Test 5 – Customer Payments
+
+- [ ] Create a partial payment.
+- [ ] Allocate payment.
+- [ ] Verify invoice outstanding.
+- [ ] Verify customer ledger.
+- [ ] Verify aging report.
+- [ ] Complete payment.
+- [ ] Verify all balances.
+
+## Test 6 – Sales Return
+
+- [ ] Create return against original invoice.
+- [ ] Return resalable goods.
+- [ ] Return damaged goods.
+- [ ] Approve return.
+- [ ] Verify original batch quantities.
+- [ ] Verify damaged-stock quantity.
+- [ ] Verify reversed COGS.
+- [ ] Verify credit note.
+- [ ] Verify customer ledger.
+
+## Test 7 – Supplier Payment
+
+- [ ] Record supplier payment.
+- [ ] Allocate payment.
+- [ ] Verify purchase outstanding.
+- [ ] Verify supplier ledger.
+- [ ] Verify financial transactions.
+
+## Test 8 – POS and Salesman Handover
+
+- [ ] Login as salesman.
+- [ ] Create POS sale.
+- [ ] Verify discount restrictions.
+- [ ] Verify stock deduction.
+- [ ] Verify customer ledger.
+- [ ] Submit cash handover.
+- [ ] Approve as Owner/Manager.
+- [ ] Verify collection records.
+
+## Test 9 – Finance and Reports
+
+- [ ] Create an expense.
+- [ ] Verify financial transactions.
+- [ ] Verify financial overview.
+- [ ] Verify gross profit.
+- [ ] Verify batch profit report.
+- [ ] Verify stock valuation.
+- [ ] Verify CSV export.
+- [ ] Verify printed reports.
+
+## Test 10 – Subscription and Payment
+
+- [ ] Register a new customer.
+- [ ] Verify trial.
+- [ ] Select a plan.
+- [ ] Submit manual bank transfer.
+- [ ] Approve payment as SaaS Admin.
+- [ ] Verify subscription activation.
+- [ ] Verify payment history.
+- [ ] Test gateway webhook processing in test mode.
+- [ ] Test failed payment handling.
+- [ ] Test duplicate webhook handling.
+- [ ] Test expired subscription restrictions.
+
+## Test 11 – Multi-Tenant Isolation
+
+- [ ] Create Business A.
+- [ ] Create Business B.
+- [ ] Add separate products and customers.
+- [ ] Login to Business A.
+- [ ] Attempt to access Business B records.
+- [ ] Attempt to modify Business B records.
+- [ ] Attempt to export Business B data.
+- [ ] Verify all unauthorized requests are blocked.
+- [ ] Repeat from Business B.
+
+## Test 12 – Backup and Restore
+
+- [ ] Create backup.
+- [ ] Validate backup.
+- [ ] Restore into an isolated test environment.
+- [ ] Verify products.
+- [ ] Verify batches.
+- [ ] Verify purchases.
+- [ ] Verify sales.
+- [ ] Verify invoices.
+- [ ] Verify payments.
+- [ ] Verify ledgers.
+- [ ] Verify settings.
+- [ ] Verify no cross-business data leakage.
+
+# PART 24 – FINAL ACCEPTANCE REQUIREMENTS
+
+The project is not considered fully verified until:
+
+- [ ] All public pages work.
+- [ ] All authentication workflows work.
+- [ ] All SaaS Admin modules work.
+- [ ] All 74 business workspace modules are inspected and verified.
+- [ ] Every sidebar link opens the correct page.
+- [ ] Every important button performs its intended action.
+- [ ] Every form performs correct validation and database operations.
+- [ ] All business modules are connected.
+- [ ] All critical end-to-end workflows pass.
+- [ ] All financial calculations reconcile.
+- [ ] All inventory quantities reconcile.
+- [ ] All FIFO allocations reconcile.
+- [ ] All tenant isolation tests pass.
+- [ ] All RBAC tests pass.
+- [ ] Payment processing is verified in test mode.
+- [ ] Backup and restore are tested.
+- [ ] No critical or high-severity unresolved security issues.
+- [ ] No critical or high-severity functional bugs.
+- [ ] Production build passes.
+- [ ] TypeScript checks pass.
+- [ ] No broken production routes.
+- [ ] Environment configuration is documented.
+- [ ] Production deployment readiness is confirmed.
+
+---
+
+# FINAL REPORT REQUIRED FROM AI
+
+After completing the audit, provide the following report:
+
+## 1. Overall Status
+- Total checklist items.
+- Passed.
+- Failed.
+- Missing.
+- Partial.
+- Not tested.
+- Overall completion percentage.
+
+## 2. Module-by-Module Results
+Report the status of:
+- Public Website.
+- Authentication.
+- Subscription and Billing.
+- SaaS Super Admin.
+- Business Dashboard.
+- Products and Inventory.
+- Purchases.
+- Sales and Orders.
+- Salesmen and POS.
+- Customers.
+- Order Verification.
+- Sales Returns.
+- Accounts and Finance.
+- Reports.
+- User Management.
+- Activity Logs.
+- Settings.
+- Security.
+- Performance.
+- Backup and Restore.
+
+## 3. Issues Found
+For each issue:
+- Feature/module.
+- Exact problem.
+- Root cause.
+- Affected file paths.
+- Severity.
+- Fix implemented.
+- Test performed.
+- Final result.
+
+## 4. Security Report
+Include:
+- Authentication.
+- Session security.
+- Authorization.
+- Multi-tenant isolation.
+- Payment security.
+- Public verification token security.
+- File upload security.
+- Database access security.
+- Dependency vulnerabilities.
+
+## 5. Financial and Inventory Reconciliation
+Show the results of the purchase, batch, FIFO, sales, COGS, returns, payments, customer ledger and supplier ledger tests.
+
+## 6. Final Production Readiness
+Give one of these results:
+
+- **READY:** All critical functionality and security checks pass.
+- **READY WITH WARNINGS:** No critical blockers, but documented non-critical issues remain.
+- **NOT READY:** Critical functionality, security or data integrity problems remain.
+
+Do not claim 100% completion if any item is missing, partially implemented or untested.
+
+**FINAL COMMAND:** Start inspecting the existing codebase now. Complete the audit systematically, fix the identified problems, run the actual tests and deliver the final report. Do not stop after generating a checklist or merely inspecting the UI. The objective is to make sure the complete INVENTOVEN system is genuinely implemented and production-ready.
