@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import {
-  FiBox,
   FiFileText,
   FiHome,
   FiInfo,
@@ -21,9 +20,14 @@ export function PublicFooter() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#0F294A]">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F294A] text-white">
-                <FiBox className="h-4 w-4" aria-hidden="true" />
-              </span>
+              <img
+                src="/icons/brand-icon.png"
+                alt=""
+                width={32}
+                height={32}
+                aria-hidden="true"
+                className="h-8 w-8 rounded-lg object-contain shrink-0"
+              />
               <span>INVENTOVEN</span>
             </div>
             <p className="mt-4 max-w-md text-sm text-slate-600 leading-relaxed">

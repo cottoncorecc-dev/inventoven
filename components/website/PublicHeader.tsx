@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   FiArrowRight,
-  FiBox,
   FiGlobe,
   FiHome,
   FiInfo,
@@ -48,9 +47,14 @@ export function PublicHeader() {
           href="/"
           className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#0F294A] whitespace-nowrap shrink-0"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F294A] text-white">
-            <FiBox className="h-4 w-4" aria-hidden="true" />
-          </span>
+          <img
+            src="/icons/brand-icon.png"
+            alt=""
+            width={32}
+            height={32}
+            aria-hidden="true"
+            className="h-8 w-8 rounded-lg object-contain shrink-0"
+          />
           <span>INVENTOVEN</span>
         </Link>
 
