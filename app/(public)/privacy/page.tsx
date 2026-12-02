@@ -1,17 +1,36 @@
 import type { Metadata } from "next";
 import { FiDatabase, FiKey, FiLock, FiShield } from "react-icons/fi";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildPublicMetadata, getSiteUrl } from "@/lib/website/seo";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicMetadata({
   title: "Privacy Policy",
-  description: "Privacy Policy for INVENTOVEN by Devntom Solutions.",
-  alternates: { canonical: "/privacy" },
-};
+  description:
+    "Learn how INVENTOVEN and Devntom Solutions protect customer account data, multi-tenant wholesale workspaces, billing receipts, and Google OAuth authentication.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
+  const siteUrl = getSiteUrl();
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Privacy Policy",
+        item: `${siteUrl}/privacy`,
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+      <JsonLd data={breadcrumbJsonLd} />
       <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-10 space-y-6 shadow-xs">
         <div>
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">

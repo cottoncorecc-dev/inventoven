@@ -11,6 +11,7 @@ import {
 import { getServerSession } from "@/lib/auth/session";
 import { connectDB, isDatabaseConfigured } from "@/lib/db/mongodb";
 import { formatDateTime } from "@/lib/utils/format";
+import { NOINDEX_ROBOTS } from "@/lib/website/seo";
 import { BusinessMembership } from "@/models/BusinessMembership";
 import { Payment } from "@/models/Payment";
 
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   title: "Payment Verification",
   description:
     "Track real-time server verification and approval status for your INVENTOVEN plan payment.",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default async function PaymentVerificationPage({

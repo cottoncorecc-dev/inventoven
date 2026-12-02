@@ -1,0 +1,9 @@
+/* TEAM */
+Product: INVENTOVEN
+Company: Devntom Solutions
+Support: support@devntomsolutions.com
+Sales: sales@devntomsolutions.com
+
+/* SITE */
+Standards: HTML5, CSS3, Next.js App Router, Schema.org JSON-LD, OpenGraph
+Language: English

@@ -23,6 +23,7 @@ import {
   FiUsers,
   FiZap,
 } from "react-icons/fi";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   HomeFaqAccordion,
   HomePricingSection,
@@ -34,15 +35,23 @@ import {
   WEBSITE_CONTENT_KEYS,
   getWebsiteSectionContent,
 } from "@/lib/website/content";
+import {
+  COMPANY_NAME,
+  DEFAULT_SEO_DESCRIPTION,
+  DEFAULT_SEO_TITLE,
+  SITE_NAME,
+  buildPublicMetadata,
+  getSiteUrl,
+} from "@/lib/website/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "INVENTOVEN — Complete Wholesale Business Management SaaS",
-  description:
-    "Manage inventory, purchases, sales, customers, suppliers, payments, accounts and business operations from one centralized platform.",
-  alternates: { canonical: "/" },
-};
+export const metadata: Metadata = buildPublicMetadata({
+  title: DEFAULT_SEO_TITLE,
+  description: DEFAULT_SEO_DESCRIPTION,
+  path: "/",
+  absoluteTitle: true,
+});
 
 const VALUE_INDICATORS = [
   {
@@ -233,8 +242,54 @@ export default async function HomePage() {
     getCachedPublicPlans(),
   ]);
 
+  const siteUrl = getSiteUrl();
+  const homeJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: SITE_NAME,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web Browser",
+      url: siteUrl,
+      image: `${siteUrl}/og-image.png`,
+      description: content.heroSubtitle,
+      publisher: {
+        "@type": "Organization",
+        name: COMPANY_NAME,
+        url: siteUrl,
+      },
+      featureList: PLATFORM_MODULES.map((m) => m.title),
+      offers: plans.map((plan) => ({
+        "@type": "Offer",
+        name: plan.name,
+        description: `${plan.description} Includes 7-day free trial.`,
+        price: plan.basePrice,
+        priceCurrency: plan.baseCurrency || "PKR",
+        availability: "https://schema.org/InStock",
+        url: `${siteUrl}/pricing`,
+      })),
+    },
+    ...(faqs.length > 0
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqs.map((faq) => ({
+              "@type": "Question",
+              name: faq.q,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: faq.a,
+              },
+            })),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <div>
+      <JsonLd data={homeJsonLd} />
       {/* Section 1: Hero */}
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">

@@ -1,29 +1,62 @@
 import type { Metadata } from "next";
 import { FiClock, FiMail, FiMapPin, FiMessageSquare } from "react-icons/fi";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { ContactForm } from "@/components/website/ContactForm";
 import {
   DEFAULT_CONTACT_CONTENT,
   WEBSITE_CONTENT_KEYS,
   getWebsiteSectionContent,
 } from "@/lib/website/content";
+import {
+  COMPANY_NAME,
+  SITE_NAME,
+  buildPublicMetadata,
+  getSiteUrl,
+} from "@/lib/website/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Contact Us",
+export const metadata: Metadata = buildPublicMetadata({
+  title: "Contact Sales & Support Team",
   description:
-    "Contact Devntom Solutions regarding INVENTOVEN plans, onboarding, or support.",
-  alternates: { canonical: "/contact" },
-};
+    "Reach Devntom Solutions for INVENTOVEN wholesale SaaS onboarding, custom plan questions, payment verification assistance, or technical support.",
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   const content = await getWebsiteSectionContent(
     WEBSITE_CONTENT_KEYS.contact,
     DEFAULT_CONTACT_CONTENT
   );
+  const siteUrl = getSiteUrl();
+
+  const contactJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "ContactPage",
+      name: `Contact ${SITE_NAME} — ${COMPANY_NAME}`,
+      url: `${siteUrl}/contact`,
+      description: content.subtitle,
+      mainEntity: { "@id": `${siteUrl}/#organization` },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Contact Us",
+          item: `${siteUrl}/contact`,
+        },
+      ],
+    },
+  ];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-12">
+      <JsonLd data={contactJsonLd} />
       <div className="max-w-2xl">
         <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
           <FiMessageSquare className="h-3.5 w-3.5" aria-hidden="true" />

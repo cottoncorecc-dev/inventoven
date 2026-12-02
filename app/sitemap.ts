@@ -1,15 +1,8 @@
 import type { MetadataRoute } from "next";
-
-function getBaseUrl(): string {
-  const appUrl = process.env.APP_URL?.trim();
-  if (appUrl && appUrl !== "MY_APP_URL" && /^https?:\/\//.test(appUrl)) {
-    return appUrl.replace(/\/+$/, "");
-  }
-  return "https://inventoven.devntomsolutions.com";
-}
+import { getSiteUrl } from "@/lib/website/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = getBaseUrl();
+  const baseUrl = getSiteUrl();
   const routes = [
     { path: "", priority: 1.0, changeFrequency: "weekly" as const },
     { path: "/features", priority: 0.9, changeFrequency: "weekly" as const },

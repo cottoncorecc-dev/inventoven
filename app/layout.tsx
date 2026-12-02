@@ -1,6 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Poppins } from "next/font/google";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+import {
+  COMPANY_NAME,
+  DEFAULT_KEYWORDS,
+  DEFAULT_SEO_DESCRIPTION,
+  DEFAULT_SEO_TITLE,
+  SITE_NAME,
+  getSiteUrl,
+} from "@/lib/website/seo";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -17,31 +25,73 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const rawAppUrl = process.env.APP_URL?.trim();
-const safeMetadataBaseUrl =
-  rawAppUrl && rawAppUrl !== "MY_APP_URL" && /^https?:\/\//.test(rawAppUrl)
-    ? rawAppUrl
-    : "http://localhost:3000";
+const siteUrl = getSiteUrl();
+
+export const viewport: Viewport = {
+  themeColor: "#0F294A",
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL(safeMetadataBaseUrl),
+  metadataBase: new URL(siteUrl),
+  applicationName: SITE_NAME,
   title: {
-    default: "INVENTOVEN | Wholesale Inventory & Sales Management SaaS",
-    template: "%s | INVENTOVEN",
+    default: DEFAULT_SEO_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "INVENTOVEN is a modern wholesale inventory and sales management SaaS platform developed by Devntom Solutions.",
+  description: DEFAULT_SEO_DESCRIPTION,
+  keywords: DEFAULT_KEYWORDS,
+  authors: [{ name: COMPANY_NAME, url: siteUrl }],
+  creator: COMPANY_NAME,
+  publisher: COMPANY_NAME,
+  category: "Business Software",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    shortcut: ["/favicon.ico"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
-    title: "INVENTOVEN | Wholesale Inventory & Sales Management SaaS",
-    description:
-      "INVENTOVEN is a modern wholesale inventory and sales management SaaS platform developed by Devntom Solutions.",
     type: "website",
+    locale: "en_US",
+    siteName: SITE_NAME,
+    title: DEFAULT_SEO_TITLE,
+    description: DEFAULT_SEO_DESCRIPTION,
+    url: "/",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "INVENTOVEN — Complete Wholesale Business Management SaaS by Devntom Solutions",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "INVENTOVEN | Wholesale Inventory & Sales Management SaaS",
-    description:
-      "INVENTOVEN is a modern wholesale inventory and sales management SaaS platform developed by Devntom Solutions.",
+    title: DEFAULT_SEO_TITLE,
+    description: DEFAULT_SEO_DESCRIPTION,
+    images: ["/og-image.png"],
   },
 };
 

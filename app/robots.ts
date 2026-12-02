@@ -1,20 +1,21 @@
 import type { MetadataRoute } from "next";
-
-function getBaseUrl(): string {
-  const appUrl = process.env.APP_URL?.trim();
-  if (appUrl && appUrl !== "MY_APP_URL" && /^https?:\/\//.test(appUrl)) {
-    return appUrl.replace(/\/+$/, "");
-  }
-  return "https://inventoven.devntomsolutions.com";
-}
+import { getSiteUrl } from "@/lib/website/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = getBaseUrl();
+  const baseUrl = getSiteUrl();
   return {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/features", "/pricing", "/about", "/contact", "/terms", "/privacy"],
+        allow: [
+          "/",
+          "/features",
+          "/pricing",
+          "/about",
+          "/contact",
+          "/terms",
+          "/privacy",
+        ],
         disallow: [
           "/app",
           "/saas-admin",
@@ -22,10 +23,14 @@ export default function robots(): MetadataRoute.Robots {
           "/verify-order",
           "/select-workspace",
           "/complete-registration",
+          "/forgot-password",
           "/reset-password",
+          "/checkout",
+          "/payment-verification",
         ],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
   };
 }

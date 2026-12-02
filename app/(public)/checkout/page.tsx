@@ -8,6 +8,7 @@ import {
   getCachedPublicCurrencies,
   getCachedPublicPlans,
 } from "@/lib/website/catalog-cache";
+import { NOINDEX_ROBOTS } from "@/lib/website/seo";
 import { Business } from "@/models/Business";
 import { BusinessMembership } from "@/models/BusinessMembership";
 import { Subscription } from "@/models/Subscription";
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
   title: "Checkout",
   description:
     "Select your plan, review pricing in your preferred currency, and complete INVENTOVEN checkout securely.",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default async function CheckoutPage({

@@ -15,20 +15,28 @@ import {
   FiTag,
   FiUsers,
 } from "react-icons/fi";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   DEFAULT_FEATURES_CONTENT,
   WEBSITE_CONTENT_KEYS,
   getWebsiteSectionContent,
 } from "@/lib/website/content";
+import { buildPublicMetadata, getSiteUrl } from "@/lib/website/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Features",
+export const metadata: Metadata = buildPublicMetadata({
+  title: "Wholesale Inventory, POS & ERP Features",
   description:
-    "Explore INVENTOVEN modules: Inventory, Purchases, Sales & POS, Customer Ledgers, Order Verification, Returns, Finance, Reports, and Team Security.",
-  alternates: { canonical: "/features" },
-};
+    "Explore INVENTOVEN modules: FIFO batch inventory, purchases, sales & POS, customer ledgers, digital order verification, returns, finance, and security.",
+  path: "/features",
+  keywords: [
+    "FIFO batch inventory tracking",
+    "wholesale POS software",
+    "digital order verification",
+    "customer aging receivables",
+  ],
+});
 
 const FEATURE_SECTIONS = [
   {
@@ -184,9 +192,41 @@ export default async function FeaturesPage() {
     WEBSITE_CONTENT_KEYS.features,
     DEFAULT_FEATURES_CONTENT
   );
+  const siteUrl = getSiteUrl();
+
+  const featuresJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "INVENTOVEN Wholesale Business Modules",
+      description: content.subtitle,
+      numberOfItems: FEATURE_SECTIONS.length,
+      itemListElement: FEATURE_SECTIONS.map((section, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: section.title,
+        description: section.subtitle,
+        url: `${siteUrl}/features#${section.id}`,
+      })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Features",
+          item: `${siteUrl}/features`,
+        },
+      ],
+    },
+  ];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-12">
+      <JsonLd data={featuresJsonLd} />
       <div className="max-w-3xl">
         <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
           <FiLayers className="h-3.5 w-3.5" aria-hidden="true" />

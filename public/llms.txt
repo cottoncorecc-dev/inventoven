@@ -1,0 +1,17 @@
+# INVENTOVEN by Devntom Solutions
+> Multi-tenant SaaS platform for complete wholesale business management: inventory, FIFO batch costing, purchases, sales, POS, customer & supplier ledgers, digital order verification, and financial accounting.
+
+## Key Public Pages
+- [Home](/): Platform overview, operational value, 13 core modules, workflow steps, pricing preview, and FAQ.
+- [Features](/features): Full breakdown of Inventory Management, Purchase Management, Sales & POS, Customer Management, Order Verification, Returns Management, Accounts & Finance, Reports & Analytics, and Team & Security.
+- [Pricing & Plans](/pricing): Transparent Monthly, Yearly, Lifetime Standard, and Lifetime Premium plans with a 7-day free trial on every plan, supporting PKR, USD, EUR, GBP, AED, and SAR.
+- [About Us](/about): Product mission and background on Devntom Solutions.
+- [Contact Us](/contact): Sales and support contact channels for onboarding and inquiries.
+- [Terms & Conditions](/terms): Subscription, free trial, and tenant security terms.
+- [Privacy Policy](/privacy): Data protection, multi-tenant isolation, and Google OAuth privacy policy.
+
+## Core Capabilities
+- Self-service registration with automatic 7-day free trial or immediate Buy Now checkout (Stripe, GoPayFast, and Manual Bank/Wallet Transfer).
+- Multi-branch, multi-user role-based access control (Business Owner, Manager, Salesman).
+- Cost-accurate FIFO batch inventory tracking with landed freight cost allocation.
+- Shareable customer order verification links with previous balance disclosure and digital signature capture.

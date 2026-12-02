@@ -8,29 +8,62 @@ import {
   FiMessageSquare,
   FiTarget,
 } from "react-icons/fi";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   DEFAULT_ABOUT_CONTENT,
   WEBSITE_CONTENT_KEYS,
   getWebsiteSectionContent,
 } from "@/lib/website/content";
+import {
+  COMPANY_NAME,
+  SITE_NAME,
+  buildPublicMetadata,
+  getSiteUrl,
+} from "@/lib/website/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "About Us",
+export const metadata: Metadata = buildPublicMetadata({
+  title: "About Devntom Solutions",
   description:
-    "Learn about INVENTOVEN, its purpose for wholesale businesses, and Devntom Solutions.",
-  alternates: { canonical: "/about" },
-};
+    "Discover how Devntom Solutions engineered INVENTOVEN to give wholesale distributors centralized inventory, batch costing, sales, and ledger control.",
+  path: "/about",
+});
 
 export default async function AboutPage() {
   const content = await getWebsiteSectionContent(
     WEBSITE_CONTENT_KEYS.about,
     DEFAULT_ABOUT_CONTENT
   );
+  const siteUrl = getSiteUrl();
+
+  const aboutJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      name: `About ${SITE_NAME} & ${COMPANY_NAME}`,
+      url: `${siteUrl}/about`,
+      description: content.intro,
+      mainEntity: { "@id": `${siteUrl}/#organization` },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "About Us",
+          item: `${siteUrl}/about`,
+        },
+      ],
+    },
+  ];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-12">
+      <JsonLd data={aboutJsonLd} />
       <section className="max-w-3xl">
         <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
           <FiInfo className="h-3.5 w-3.5" aria-hidden="true" />
