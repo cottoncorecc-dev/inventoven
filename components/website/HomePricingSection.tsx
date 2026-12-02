@@ -11,16 +11,15 @@ import {
   FiCreditCard,
 } from "react-icons/fi";
 import { useWebsiteCurrency } from "@/components/website/CurrencyContext";
-import {
-  formatMoney,
-  getPlanDisplayPrice,
-} from "@/config/constants";
+import { formatMoney, getPlanDisplayPrice } from "@/config/constants";
 import type { WebsiteFaqItem } from "@/lib/website/content";
 import type { PlanConfig } from "@/types";
 
 export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
   const { currency, currencies } = useWebsiteCurrency();
-  const [recurringCycle, setRecurringCycle] = useState<"monthly" | "yearly">("yearly");
+  const [recurringCycle, setRecurringCycle] = useState<"monthly" | "yearly">(
+    "yearly"
+  );
 
   const { monthlyPlan, yearlyPlan, lifetimePlans, otherPlans } = useMemo(() => {
     const monthly = plans.find((p) => p.billingType === "monthly");
@@ -44,11 +43,25 @@ export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
     recurringCycle === "yearly"
       ? yearlyPlan ?? monthlyPlan
       : monthlyPlan ?? yearlyPlan;
+
   const hasBothRecurring = Boolean(monthlyPlan && yearlyPlan);
 
-  const renderCard = (plan: PlanConfig, isUnifiedRecurring = false) => {
+  const yearlySavingsLabel = useMemo(() => {
+    if (!monthlyPlan || !yearlyPlan) return yearlyPlan?.discountLabel;
+    if (yearlyPlan.discountLabel) return yearlyPlan.discountLabel;
+    const annualAtMonthly =
+      getPlanDisplayPrice(monthlyPlan, currency, currencies) * 12;
+    const yearlyVal = getPlanDisplayPrice(yearlyPlan, currency, currencies);
+    const saved = Math.max(0, annualAtMonthly - yearlyVal);
+    return saved > 0
+      ? `Save ${formatMoney(saved, currency, currencies)}/yr`
+      : undefined;
+  }, [monthlyPlan, yearlyPlan, currency, currencies]);
+
+  const renderPlanCard = (plan: PlanConfig, isUnifiedRecurring = false) => {
     const convertedPrice = getPlanDisplayPrice(plan, currency, currencies);
     const formattedPrice = formatMoney(convertedPrice, currency, currencies);
+    const isHighlighted = isUnifiedRecurring || plan.code.includes("premium");
     const isLifetime = plan.billingType === "lifetime";
     const suffix =
       plan.billingType === "monthly"
@@ -58,66 +71,65 @@ export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
         : " one-time";
 
     return (
-      <div
-        key={isUnifiedRecurring ? "home-unified-recurring" : plan.code}
-        className={`flex flex-col justify-between rounded-xl border p-6 transition-colors duration-150 ${
-          isLifetime
-            ? "border-[#0F294A]/25 bg-[#F4F6F9]/80 hover:border-[#0F294A]/45 hover:bg-white"
-            : "border-[#1D4ED8]/30 bg-white hover:border-[#1D4ED8]/60 shadow-xs"
+      <article
+        key={isUnifiedRecurring ? "unified-recurring-plan" : plan.code}
+        className={`group rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-0.5 ${
+          isHighlighted
+            ? "border-2 border-[#3B82F6] bg-[#1E293B]"
+            : "border border-[#334155] bg-[#1E293B] hover:border-[#475569]"
         }`}
       >
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider ${
-                isLifetime ? "text-[#0F294A]" : "text-[#1D4ED8]"
-              }`}
-            >
-              {isLifetime ? (
-                <FiAward className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              ) : (
-                <FiClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              )}
-              <span>
-                {isLifetime
-                  ? "One-time lifetime"
-                  : `${plan.billingType} billing`}
-              </span>
-            </span>
+        <div className="flex flex-col gap-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[#93C5FD]">
+                {isLifetime ? (
+                  <FiAward className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <FiClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {isLifetime
+                    ? "One-Time License"
+                    : plan.billingType === "yearly"
+                    ? "Annual Billing"
+                    : "Monthly Billing"}
+                </span>
+              </p>
+              <h3 className="mt-1.5 font-display text-xl font-semibold text-white">
+                {isUnifiedRecurring ? "Business Subscription" : plan.name}
+              </h3>
+            </div>
 
-            {isUnifiedRecurring && yearlyPlan?.discountLabel ? (
-              <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
-                {yearlyPlan.discountLabel}
+            {isUnifiedRecurring && yearlySavingsLabel ? (
+              <span className="rounded bg-[#1D4ED8] px-2.5 py-1 text-xs font-medium text-white shrink-0 whitespace-nowrap">
+                {yearlySavingsLabel}
               </span>
             ) : !isUnifiedRecurring && plan.discountLabel ? (
-              <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+              <span className="rounded bg-[#1D4ED8] px-2.5 py-1 text-xs font-medium text-white shrink-0 whitespace-nowrap">
                 {plan.discountLabel}
               </span>
             ) : isLifetime ? (
-              <span className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+              <span className="rounded bg-[#334155] px-2.5 py-1 text-xs font-medium text-slate-200 shrink-0 whitespace-nowrap">
                 No Renewal
               </span>
             ) : null}
           </div>
 
-          <h3 className="mt-2 font-display text-lg font-bold text-slate-900">
-            {isUnifiedRecurring ? "Business Subscription" : plan.name}
-          </h3>
-
           {isUnifiedRecurring && hasBothRecurring ? (
             <div
               role="group"
-              aria-label="Toggle monthly or yearly billing"
-              className="mt-3 grid grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs"
+              aria-label="Select billing cycle"
+              className="grid grid-cols-2 gap-1 rounded-lg border border-[#334155] bg-[#0F172A] p-1 text-xs"
             >
               <button
                 type="button"
                 aria-pressed={recurringCycle === "monthly"}
                 onClick={() => setRecurringCycle("monthly")}
-                className={`rounded-md py-1.5 font-semibold transition-colors ${
+                className={`rounded-md py-1.5 font-medium transition-colors duration-150 ${
                   recurringCycle === "monthly"
-                    ? "bg-[#0F294A] text-white"
-                    : "text-slate-700 hover:bg-white"
+                    ? "bg-[#2563EB] text-white"
+                    : "text-slate-300 hover:text-white"
                 }`}
               >
                 Monthly
@@ -126,10 +138,10 @@ export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
                 type="button"
                 aria-pressed={recurringCycle === "yearly"}
                 onClick={() => setRecurringCycle("yearly")}
-                className={`rounded-md py-1.5 font-semibold transition-colors ${
+                className={`rounded-md py-1.5 font-medium transition-colors duration-150 ${
                   recurringCycle === "yearly"
-                    ? "bg-[#0F294A] text-white"
-                    : "text-slate-700 hover:bg-white"
+                    ? "bg-[#2563EB] text-white"
+                    : "text-slate-300 hover:text-white"
                 }`}
               >
                 Yearly
@@ -137,63 +149,97 @@ export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
             </div>
           ) : null}
 
-          <p className="mt-4 font-mono text-2xl font-bold text-[#0F294A] tabular-nums">
-            {formattedPrice}
-            <span className="text-xs font-normal text-slate-500">{suffix}</span>
-          </p>
+          <div>
+            <p className="font-display text-3xl font-semibold text-white tabular-nums">
+              {formattedPrice}
+              <span className="text-sm font-normal text-slate-300 ml-1">
+                {suffix}
+              </span>
+            </p>
+            <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
+              {isLifetime
+                ? "7-day free trial available, or pay once for permanent access with zero renewal fees."
+                : `7-day free trial (0 due today). First charge of ${formattedPrice}${suffix} starts after Day 7.`}
+            </p>
+          </div>
 
-          <p className="mt-1.5 text-[11px] font-medium text-slate-500">
-            {isLifetime
-              ? "7-day free trial or pay once with no recurring billing."
-              : `7-day free trial (0 today), then ${formattedPrice}${suffix}.`}
-          </p>
-
-          <p className="mt-2 text-xs text-slate-600 leading-relaxed">
+          <p className="text-sm text-slate-300 leading-relaxed">
             {plan.description}
           </p>
 
-          <ul className="mt-4 space-y-2 border-t border-slate-200 pt-4">
+          <dl className="grid grid-cols-2 gap-2.5 rounded-lg border border-[#334155] bg-[#0F172A] p-3 text-xs">
+            <div>
+              <dt className="text-slate-400">Users</dt>
+              <dd className="font-semibold text-white">{plan.limits.users}</dd>
+            </div>
+            <div>
+              <dt className="text-slate-400">Branches</dt>
+              <dd className="font-semibold text-white">
+                {plan.limits.branches || "1 branch"}
+              </dd>
+            </div>
+          </dl>
+
+          <ul className="flex flex-col gap-2 border-t border-[#334155] pt-4 text-sm text-slate-200">
             {plan.features.slice(0, 4).map((feat) => (
-              <li
-                key={feat}
-                className="flex items-start gap-2 text-xs text-slate-700"
-              >
-                <FiCheck className="h-3.5 w-3.5 shrink-0 text-emerald-700 mt-0.5" aria-hidden="true" />
+              <li key={feat} className="flex items-start gap-2.5">
+                <FiCheck
+                  className="h-4 w-4 shrink-0 text-[#60A5FA] mt-0.5"
+                  aria-hidden="true"
+                />
                 <span>{feat}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="mt-6 space-y-2">
+        <footer className="flex flex-col gap-2.5 pt-4 border-t border-[#334155]">
           <Link
             href={`/register?plan=${encodeURIComponent(
               plan.code
             )}&intent=trial&currency=${currency}`}
-            className="flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#0F294A] px-4 text-xs font-semibold text-white hover:bg-[#1E3A5F] transition-colors duration-150"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-150 whitespace-nowrap"
           >
             <span>Start 7-Day Free Trial</span>
-            <FiArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <FiArrowRight
+              className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
           <Link
             href={`/checkout?plan=${encodeURIComponent(
               plan.code
             )}&currency=${currency}`}
-            className="flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 hover:bg-slate-50 hover:border-slate-400 transition-colors duration-150"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#475569] bg-[#0F172A] hover:bg-[#334155] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-150 whitespace-nowrap"
           >
-            <FiCreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+            <FiCreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Buy Now</span>
           </Link>
-        </div>
-      </div>
+        </footer>
+      </article>
     );
   };
 
   return (
-    <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-      {activeRecurringPlan ? renderCard(activeRecurringPlan, true) : null}
-      {lifetimePlans.map((plan) => renderCard(plan, false))}
-      {otherPlans.map((plan) => renderCard(plan, false))}
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm text-slate-300">
+          Switch between Monthly and Yearly billing or choose a one-time Lifetime license.
+        </p>
+        <span className="rounded border border-[#334155] bg-[#1E293B] px-3 py-1 text-xs font-medium text-slate-200 tabular-nums">
+          Currency: {currency}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        {activeRecurringPlan ? renderPlanCard(activeRecurringPlan, true) : null}
+        {lifetimePlans.map((plan) => renderPlanCard(plan, false))}
+        {otherPlans.map((plan) => renderPlanCard(plan, false))}
+      </div>
+
+      <p className="text-center text-xs text-slate-400">
+        7-day full-feature trial on every plan · Isolated business workspace · Pay with Stripe, GoPayFast, or Bank Transfer
+      </p>
     </div>
   );
 }
@@ -202,30 +248,47 @@ export function HomeFaqAccordion({ faqs }: { faqs: WebsiteFaqItem[] }) {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <div className="mt-8 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-6">
+    <div className="flex flex-col gap-3">
       {faqs.map((item, idx) => {
         const isOpen = openIdx === idx;
         return (
-          <div key={item.q} className="py-4">
+          <div
+            key={item.q}
+            className={`bg-white rounded-xl overflow-hidden transition-colors duration-150 ${
+              isOpen
+                ? "border border-[#1D4ED8]"
+                : "border border-[#E2E8F0] hover:border-slate-300"
+            }`}
+          >
             <button
               type="button"
               onClick={() => setOpenIdx(isOpen ? null : idx)}
               aria-expanded={isOpen}
-              className="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-slate-900 hover:text-[#1D4ED8]"
+              className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left hover:bg-[#F8FAFC] transition-colors duration-150"
             >
-              <span>{item.q}</span>
+              <span className="font-display text-base font-medium text-[#0F172A]">
+                {item.q}
+              </span>
               <FiChevronDown
-                className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
-                  isOpen ? "rotate-180" : ""
+                className={`h-4 w-4 shrink-0 text-[#475569] transition-transform duration-200 ${
+                  isOpen ? "rotate-180 text-[#1D4ED8]" : ""
                 }`}
                 aria-hidden="true"
               />
             </button>
-            {isOpen ? (
-              <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
-                {item.a}
-              </p>
-            ) : null}
+            <div
+              className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+              }`}
+            >
+              <div className="overflow-hidden">
+                <div className="px-6 pb-5 pt-3 border-t border-[#F1F5F9]">
+                  <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+                    {item.a}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         );
       })}

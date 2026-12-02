@@ -1,0 +1,1027 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INVENTOVEN — Complete Wholesale Business Management, All in One Place</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F172A',
+        'on-navy': '#FFFFFF',
+        'navy-muted': '#1E293B',
+        'on-navy-muted': '#E2E8F0',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-primary-tint': '#EFF6FF',
+        'light-on-primary-tint': '#1E3A8A',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCE1FF',
+        'light-on-secondary-container': '#1D2C63',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-primary-tint': '#1E293B',
+        'dark-on-primary-tint': '#DCE1FF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#DCE1FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F8FAFC',
+        'dark-surface': '#0F172A',
+        'dark-surface-container-lowest': '#090D16',
+        'dark-surface-container-low': '#1E293B',
+        'dark-surface-container': '#263348',
+        'dark-surface-container-high': '#334155',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '58px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-sm': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Global Sticky Header -->
+  <header class="sticky top-0 z-50 bg-light-surface/85 backdrop-blur-md border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <!-- Brand -->
+      <a href="../home/Home.html" class="flex items-center gap-gutter-sm shrink-0">
+        <div class="w-9 h-9 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">inventory_2</span>
+        </div>
+        <span class="font-headline text-title-lg text-light-on-surface tracking-tight" data-design-text-token="title-lg">INVENTOVEN</span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-lg">
+        <a href="../home/Home.html" class="font-label text-label-md text-light-primary-container" data-design-text-token="label-md">Home</a>
+        <a href="../features/Features.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Features</a>
+        <a href="../pricing/Pricing.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Pricing</a>
+        <a href="../about/AboutUs.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-md">About Us</a>
+        <a href="../contact/ContactUs.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Contact</a>
+      </nav>
+
+      <!-- Desktop Actions -->
+      <div class="hidden lg:flex items-center gap-gutter-md">
+        <div class="relative">
+          <label for="currency-select" class="sr-only">Currency</label>
+          <select id="currency-select" class="font-label text-label-md text-light-on-surface bg-light-surface border border-light-outline-variant rounded py-1.5 pl-3 pr-8 focus:border-light-primary-container focus:ring-light-primary-container cursor-pointer">
+            <option value="PKR" selected>PKR</option>
+            <option value="USD">USD</option>
+            <option value="GBP">GBP</option>
+            <option value="AED">AED</option>
+          </select>
+        </div>
+        <a href="../contact/ContactUs.html" class="font-label text-label-md text-light-on-surface hover:text-light-primary-container px-3 py-2 rounded transition-colors duration-state-change" data-design-text-token="label-md">Login</a>
+        <!-- COMPONENT: button-primary -->
+        <a href="../pricing/Pricing.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-primary-container text-light-on-primary-container hover:bg-light-primary transition-colors duration-state-change ease-state-change shadow-sm">
+          <span class="font-label text-label-md" data-design-text-token="label-md">Start Free Trial</span>
+        </a>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-light-outline-variant bg-light-surface px-page-margin py-gutter-md">
+      <nav aria-label="Mobile Navigation" class="flex flex-col gap-gutter-sm">
+        <a href="../home/Home.html" class="py-2 font-label text-label-lg text-light-primary-container" data-design-text-token="label-lg">Home</a>
+        <a href="../features/Features.html" class="py-2 font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Features</a>
+        <a href="../pricing/Pricing.html" class="py-2 font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Pricing</a>
+        <a href="../about/AboutUs.html" class="py-2 font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">About Us</a>
+        <a href="../contact/ContactUs.html" class="py-2 font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Contact</a>
+        <div class="pt-gutter-sm mt-gutter-xs border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Currency</span>
+            <select aria-label="Mobile Currency" class="font-label text-label-md text-light-on-surface bg-light-surface border border-light-outline-variant rounded py-1.5 pl-3 pr-8">
+              <option value="PKR" selected>PKR</option>
+              <option value="USD">USD</option>
+              <option value="GBP">GBP</option>
+              <option value="AED">AED</option>
+            </select>
+          </div>
+          <a href="../contact/ContactUs.html" class="w-full text-center py-2.5 rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Login</a>
+          <a href="../pricing/Pricing.html" class="w-full text-center py-2.5 rounded bg-light-primary-container font-label text-label-lg text-light-on-primary-container" data-design-text-token="label-lg">Start Free Trial</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- Section 1: Hero -->
+    <section class="relative bg-light-surface pt-gutter-xl pb-section lg:pt-section lg:pb-section-lg border-b border-light-outline-variant" style="background-image: radial-gradient(#E2E8F0 1px, transparent 1px); background-size: 24px 24px;">
+      <div class="max-w-7xl mx-auto px-page-margin lg:px-gutter-xl">
+        <div class="max-w-3xl mx-auto text-center flex flex-col items-center gap-gutter-lg mb-section">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-surface/85 backdrop-blur-sm border border-light-outline-variant shadow-sm text-light-on-primary-tint font-label text-label-sm" data-design-text-token="label-sm">
+            <span class="w-2 h-2 rounded-full bg-light-primary-container shrink-0" aria-hidden="true"></span>
+            Wholesale Inventory &amp; Business Management by Devntom Solutions
+          </span>
+          <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance" data-design-text-token="display-lg">
+            Complete Wholesale Business Management, All in One Place.
+          </h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-2xl" data-design-text-token="body-lg">
+            Manage inventory, purchases, sales, customers, suppliers, payments, accounts and business operations from one centralized platform.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-gutter-md">
+            <!-- COMPONENT: button-primary -->
+            <a href="../pricing/Pricing.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-primary-container text-light-on-primary-container hover:bg-light-primary transition-colors duration-state-change ease-state-change shadow-sm">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Start 7-Day Free Trial</span>
+            </a>
+            <!-- COMPONENT: button-secondary -->
+            <a href="../features/Features.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Explore Features</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Product Dashboard Mockup -->
+        <div class="relative bg-light-surface border border-light-outline-variant rounded-xl shadow-lg overflow-hidden">
+          <!-- Mockup Top Bar -->
+          <div class="bg-navy text-on-navy px-gutter-lg py-3.5 flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="hidden sm:flex items-center gap-1.5" aria-hidden="true">
+                <span class="w-2.5 h-2.5 rounded-full bg-dark-outline-variant"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-dark-outline-variant"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-dark-outline-variant"></span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">INVENTOVEN Workspace — Al-Noor Wholesale Traders</span>
+              </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-gutter-md">
+              <span class="font-label text-label-sm text-on-navy-muted" data-design-text-token="label-sm">Branch: Main Warehouse</span>
+              <span class="px-2.5 py-0.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Live Overview</span>
+            </div>
+          </div>
+
+          <!-- Mockup Body -->
+          <div class="p-gutter-md lg:p-gutter-lg bg-light-surface-container-low flex flex-col gap-gutter-lg">
+            <!-- Top KPI Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+              <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Total Sales (MTD)</span>
+                  <span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">trending_up</span>
+                </div>
+                <p class="font-headline text-headline-sm text-light-on-surface tabular-nums" data-design-text-token="headline-sm">PKR 4,820,500</p>
+                <p class="font-body text-body-sm text-success mt-1" data-design-text-token="body-sm">142 invoices issued</p>
+              </div>
+              <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Total Purchases (MTD)</span>
+                  <span class="material-symbols-outlined text-light-secondary text-title-md" aria-hidden="true">shopping_cart</span>
+                </div>
+                <p class="font-headline text-headline-sm text-light-on-surface tabular-nums" data-design-text-token="headline-sm">PKR 3,190,000</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant mt-1" data-design-text-token="body-sm">28 supplier orders received</p>
+              </div>
+              <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Gross Profit</span>
+                  <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">account_balance_wallet</span>
+                </div>
+                <p class="font-headline text-headline-sm text-light-on-surface tabular-nums" data-design-text-token="headline-sm">PKR 1,148,200</p>
+                <p class="font-body text-body-sm text-success mt-1" data-design-text-token="body-sm">23.8% FIFO margin</p>
+              </div>
+              <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Receivables / Payables</span>
+                  <span class="material-symbols-outlined text-warning text-title-md" aria-hidden="true">balance</span>
+                </div>
+                <p class="font-title text-title-lg text-light-on-surface tabular-nums" data-design-text-token="title-lg">PKR 895K <span class="text-light-on-surface-variant font-body text-body-sm">/ 412K</span></p>
+                <p class="font-body text-body-sm text-light-on-surface-variant mt-1" data-design-text-token="body-sm">18 open customer balances</p>
+              </div>
+            </div>
+
+            <!-- Lower Mockup Grid: Inventory + Low Stock + Recent Transactions -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+              <!-- Recent Transactions Table -->
+              <div class="lg:col-span-7 bg-light-surface border border-light-outline-variant rounded-lg overflow-hidden">
+                <div class="px-gutter-md py-3 border-b border-light-outline-variant flex items-center justify-between">
+                  <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Recent Transactions</span>
+                  <span class="font-label text-label-sm text-light-primary-container" data-design-text-token="label-sm">Sales &amp; Purchases</span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                      <tr>
+                        <th scope="col" class="px-gutter-md py-2.5 font-label text-label-sm text-light-on-surface-variant">Reference</th>
+                        <th scope="col" class="px-gutter-md py-2.5 font-label text-label-sm text-light-on-surface-variant">Party</th>
+                        <th scope="col" class="px-gutter-md py-2.5 font-label text-label-sm text-light-on-surface-variant">Status</th>
+                        <th scope="col" class="px-gutter-md py-2.5 font-label text-label-sm text-light-on-surface-variant text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-light-outline-variant">
+                      <tr>
+                        <td class="px-gutter-md py-2.5 font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">INV-9042</td>
+                        <td class="px-gutter-md py-2.5 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Bismillah Mart</td>
+                        <td class="px-gutter-md py-2.5"><span class="px-2 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Verified</span></td>
+                        <td class="px-gutter-md py-2.5 font-body text-body-sm text-light-on-surface text-right tabular-nums" data-design-text-token="body-sm">PKR 142,800</td>
+                      </tr>
+                      <tr>
+                        <td class="px-gutter-md py-2.5 font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">PO-3118</td>
+                        <td class="px-gutter-md py-2.5 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Pak Foods Supply</td>
+                        <td class="px-gutter-md py-2.5"><span class="px-2 py-0.5 rounded bg-light-primary-tint text-light-on-primary-tint font-label text-label-sm" data-design-text-token="label-sm">Received</span></td>
+                        <td class="px-gutter-md py-2.5 font-body text-body-sm text-light-on-surface text-right tabular-nums" data-design-text-token="body-sm">PKR 310,000</td>
+                      </tr>
+                      <tr>
+                        <td class="px-gutter-md py-2.5 font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">INV-9041</td>
+                        <td class="px-gutter-md py-2.5 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Khyber Cash &amp; Carry</td>
+                        <td class="px-gutter-md py-2.5"><span class="px-2 py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Credit Due</span></td>
+                        <td class="px-gutter-md py-2.5 font-body text-body-sm text-light-on-surface text-right tabular-nums" data-design-text-token="body-sm">PKR 86,400</td>
+                      </tr>
+                      <tr>
+                        <td class="px-gutter-md py-2.5 font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">RET-0412</td>
+                        <td class="px-gutter-md py-2.5 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">City General Store</td>
+                        <td class="px-gutter-md py-2.5"><span class="px-2 py-0.5 rounded bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Restocked</span></td>
+                        <td class="px-gutter-md py-2.5 font-body text-body-sm text-light-on-surface text-right tabular-nums" data-design-text-token="body-sm">PKR 12,500</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Inventory Overview & Low-Stock Alerts -->
+              <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+                <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Inventory Overview</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">1,284 SKUs</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-gutter-sm text-center">
+                    <div class="bg-light-surface-container-low rounded p-2.5">
+                      <p class="font-title text-title-lg text-light-on-surface tabular-nums" data-design-text-token="title-lg">1,196</p>
+                      <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">In Stock</p>
+                    </div>
+                    <div class="bg-warning-container rounded p-2.5">
+                      <p class="font-title text-title-lg text-on-warning-container tabular-nums" data-design-text-token="title-lg">18</p>
+                      <p class="font-label text-label-sm text-on-warning-container" data-design-text-token="label-sm">Low Stock</p>
+                    </div>
+                    <div class="bg-light-surface-container-low rounded p-2.5">
+                      <p class="font-title text-title-lg text-light-on-surface tabular-nums" data-design-text-token="title-lg">42</p>
+                      <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Active Batches</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-md flex-1">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Low-Stock Alerts</span>
+                    <span class="material-symbols-outlined text-warning text-title-md" aria-hidden="true">warning</span>
+                  </div>
+                  <ul class="divide-y divide-light-outline-variant">
+                    <li class="py-2 flex items-center justify-between gap-gutter-sm">
+                      <div>
+                        <p class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Cooking Oil 5L Carton</p>
+                        <p class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">SKU-OIL-5L</p>
+                      </div>
+                      <span class="px-2 py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">6 left</span>
+                    </li>
+                    <li class="py-2 flex items-center justify-between gap-gutter-sm">
+                      <div>
+                        <p class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Basmati Rice 25kg Bag</p>
+                        <p class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">SKU-RCE-25</p>
+                      </div>
+                      <span class="px-2 py-0.5 rounded bg-light-error-container text-light-on-error-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">2 left</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Workspace Status Bar (subtle glassy surface) -->
+            <div class="bg-light-surface/80 backdrop-blur-sm border border-light-outline-variant rounded-lg px-gutter-md py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+              <div class="flex flex-wrap items-center gap-gutter-md">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">
+                  <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                  FIFO Valuation Active
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-title-md text-light-primary-container" aria-hidden="true">point_of_sale</span>
+                  POS Counter Connected
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-title-md text-light-primary-container" aria-hidden="true">verified</span>
+                  Order Verification Enabled
+                </span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">7-Day Sales Trend</span>
+                <svg width="76" height="22" viewBox="0 0 76 22" fill="none" aria-hidden="true" class="shrink-0">
+                  <rect x="0" y="12" width="8" height="10" rx="2" fill="#E2E8F0"></rect>
+                  <rect x="11" y="9" width="8" height="13" rx="2" fill="#E2E8F0"></rect>
+                  <rect x="22" y="14" width="8" height="8" rx="2" fill="#E2E8F0"></rect>
+                  <rect x="33" y="6" width="8" height="16" rx="2" fill="#1D4ED8"></rect>
+                  <rect x="44" y="8" width="8" height="14" rx="2" fill="#1D4ED8"></rect>
+                  <rect x="55" y="4" width="8" height="18" rx="2" fill="#1D4ED8"></rect>
+                  <rect x="66" y="1" width="8" height="21" rx="2" fill="#0037B0"></rect>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Business Management Made Simpler -->
+    <section class="py-section lg:py-section-lg bg-light-surface-container-low border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin lg:px-gutter-xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <div class="lg:col-span-4 flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">
+              Business Management Made Simpler
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              INVENTOVEN replaces disconnected spreadsheets and scattered paper records with one centralized management system built for daily wholesale operations.
+            </p>
+          </div>
+          <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex items-start gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary-container text-headline-sm shrink-0" aria-hidden="true">hub</span>
+              <div>
+                <h3 class="font-label text-label-lg text-light-on-surface mb-1" data-design-text-token="label-lg">Centralized Business Operations</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Connect stock, sales, purchases, and accounts in one workspace.</p>
+              </div>
+            </div>
+            <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex items-start gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary-container text-headline-sm shrink-0" aria-hidden="true">fact_check</span>
+              <div>
+                <h3 class="font-label text-label-lg text-light-on-surface mb-1" data-design-text-token="label-lg">Accurate Inventory Tracking</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Know exact quantities, batch costs, and low-stock items at all times.</p>
+              </div>
+            </div>
+            <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex items-start gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary-container text-headline-sm shrink-0" aria-hidden="true">receipt_long</span>
+              <div>
+                <h3 class="font-label text-label-lg text-light-on-surface mb-1" data-design-text-token="label-lg">Better Purchase and Sales Control</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Manage purchase orders, receiving, invoices, and POS billing cleanly.</p>
+              </div>
+            </div>
+            <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex items-start gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary-container text-headline-sm shrink-0" aria-hidden="true">contacts</span>
+              <div>
+                <h3 class="font-label text-label-lg text-light-on-surface mb-1" data-design-text-token="label-lg">Customer and Supplier Records</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Keep ledgers, credit balances, and payment histories organized.</p>
+              </div>
+            </div>
+            <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex items-start gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary-container text-headline-sm shrink-0" aria-hidden="true">payments</span>
+              <div>
+                <h3 class="font-label text-label-lg text-light-on-surface mb-1" data-design-text-token="label-lg">Financial Visibility</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Monitor expenses, profit and loss, receivables, and payables clearly.</p>
+              </div>
+            </div>
+            <div class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex items-start gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary-container text-headline-sm shrink-0" aria-hidden="true">analytics</span>
+              <div>
+                <h3 class="font-label text-label-lg text-light-on-surface mb-1" data-design-text-token="label-lg">Business Performance Insights</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Review product profit, stock valuation, and salesman reports.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Main Features (12 cards) -->
+    <section class="py-section lg:py-section-lg bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin lg:px-gutter-xl">
+        <div class="max-w-2xl mb-gutter-xl">
+          <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface mb-gutter-sm text-balance" data-design-text-token="headline-lg">
+            Everything Needed to Run Wholesale Operations
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Twelve integrated modules designed to work together from warehouse receiving to final accounting.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- 1 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container transition-colors duration-state-change">
+            <div class="w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Inventory Management</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Products, stock, categories, brands and units.</p>
+          </article>
+          <!-- 2 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container transition-colors duration-state-change">
+            <div class="w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">layers</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Batch &amp; FIFO Management</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Track stock batches, costs and inventory movement.</p>
+          </article>
+          <!-- 3 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container transition-colors duration-state-change">
+            <div class="w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Purchase Management</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Suppliers, purchase orders, receiving and supplier payments.</p>
+          </article>
+          <!-- 4 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container transition-colors duration-state-change">
+            <div class="w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Sales &amp; Orders</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Sales orders, invoices, customer balances and order tracking.</p>
+          </article>
+          <!-- 5 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container transition-colors duration-state-change">
+            <div class="w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">POS System</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Faster checkout, barcode/SKU search and printable receipts.</p>
+          </article>
+          <!-- 6 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container transition-colors duration-state-change">
+            <div class="w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">storefront</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Customer Management</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Customer profiles, ledgers, payment history and receivables.</p>
+          </article>
+          <!-- 7 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container transition-colors duration-state-change">
+            <div class="w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">badge</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Salesman Management</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Salesman activity, performance, discounts and cash handovers.</p>
+          </article>
+          <!-- 8 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container transition-colors duration-state-change">
+            <div class="w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">verified</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Order Verification</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Share orders with customers for review, approval and digital signatures.</p>
+          </article>
+          <!-- 9 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container transition-colors duration-state-change">
+            <div class="w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">assignment_return</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Sales Returns</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Manage returns, approvals and inventory restoration.</p>
+          </article>
+          <!-- 10 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container transition-colors duration-state-change">
+            <div class="w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">account_balance</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Accounts &amp; Finance</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Expenses, payments, profit and loss, receivables and payables.</p>
+          </article>
+          <!-- 11 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container transition-colors duration-state-change">
+            <div class="w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">bar_chart</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Reports &amp; Analytics</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Sales, purchases, inventory valuation and profitability reports.</p>
+          </article>
+          <!-- 12 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container transition-colors duration-state-change">
+            <div class="w-10 h-10 rounded bg-light-primary-tint text-light-on-primary-tint flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span></div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">User Management</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Roles, permissions and activity tracking.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: How It Works -->
+    <section class="py-section lg:py-section-lg bg-light-surface-container-low border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin lg:px-gutter-xl">
+        <div class="max-w-2xl mb-gutter-xl">
+          <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface mb-gutter-sm" data-design-text-token="headline-lg">
+            How It Works
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            Get your wholesale business running in four straightforward steps.
+          </p>
+        </div>
+
+        <div class="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+          <div class="hidden lg:block absolute top-11 left-12 right-12 h-px bg-light-outline-variant z-0" aria-hidden="true"></div>
+          <div class="relative z-10 bg-light-surface border border-light-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container hover:shadow-sm transition-[border-color,box-shadow] duration-state-change">
+            <div class="w-10 h-10 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-label text-label-md shadow-sm">1</div>
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Set Up Your Business</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Create your workspace and configure business details.</p>
+          </div>
+          <div class="relative z-10 bg-light-surface border border-light-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container hover:shadow-sm transition-[border-color,box-shadow] duration-state-change">
+            <div class="w-10 h-10 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-label text-label-md shadow-sm">2</div>
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Manage Your Inventory</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Add products, record purchases and organize stock.</p>
+          </div>
+          <div class="relative z-10 bg-light-surface border border-light-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container hover:shadow-sm transition-[border-color,box-shadow] duration-state-change">
+            <div class="w-10 h-10 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-label text-label-md shadow-sm">3</div>
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Handle Daily Operations</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Process sales, manage customers and track payments.</p>
+          </div>
+          <div class="relative z-10 bg-light-surface border border-light-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm hover:border-light-primary-container hover:shadow-sm transition-[border-color,box-shadow] duration-state-change">
+            <div class="w-10 h-10 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-label text-label-md shadow-sm">4</div>
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Monitor Performance</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Review reports, profitability and business activities.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Inventory and Financial Control -->
+    <section class="py-section lg:py-section-lg bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin lg:px-gutter-xl">
+        <div class="max-w-2xl mb-gutter-xl">
+          <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface mb-gutter-sm text-balance" data-design-text-token="headline-lg">
+            Inventory Accuracy &amp; Financial Visibility
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Every purchase updates your stock batches and unit costs, while every sale calculates FIFO profitability and customer balances automatically.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl">
+          <!-- Mockup 1: Stock Batches & FIFO Allocation -->
+          <div class="bg-light-surface border border-light-outline-variant rounded-xl shadow-sm overflow-hidden">
+            <div class="px-gutter-lg py-3 bg-light-surface-container-low border-b border-light-outline-variant flex items-center justify-between">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Stock Batches &amp; FIFO Allocation</span>
+              <span class="font-label text-label-sm text-light-primary-container" data-design-text-token="label-sm">SKU-OIL-5L</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-2.5 font-label text-label-sm text-light-on-surface-variant">Batch</th>
+                    <th scope="col" class="px-gutter-md py-2.5 font-label text-label-sm text-light-on-surface-variant">Purchase Cost</th>
+                    <th scope="col" class="px-gutter-md py-2.5 font-label text-label-sm text-light-on-surface-variant">Stock Level</th>
+                    <th scope="col" class="px-gutter-md py-2.5 font-label text-label-sm text-light-on-surface-variant">FIFO Order</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                  <tr>
+                    <td class="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">BCH-2026-038</td>
+                    <td class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface tabular-nums" data-design-text-token="body-sm">PKR 2,420 / unit</td>
+                    <td class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface tabular-nums" data-design-text-token="body-sm">40 units</td>
+                    <td class="px-gutter-md py-3"><span class="px-2 py-0.5 rounded bg-light-primary-tint text-light-on-primary-tint font-label text-label-sm" data-design-text-token="label-sm">Allocating 1st</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">BCH-2026-041</td>
+                    <td class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface tabular-nums" data-design-text-token="body-sm">PKR 2,490 / unit</td>
+                    <td class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface tabular-nums" data-design-text-token="body-sm">120 units</td>
+                    <td class="px-gutter-md py-3"><span class="px-2 py-0.5 rounded bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Queued 2nd</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">BCH-2026-045</td>
+                    <td class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface tabular-nums" data-design-text-token="body-sm">PKR 2,510 / unit</td>
+                    <td class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface tabular-nums" data-design-text-token="body-sm">200 units</td>
+                    <td class="px-gutter-md py-3"><span class="px-2 py-0.5 rounded bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Queued 3rd</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Mockup 2: Sales Profitability & Customer Balances -->
+          <div class="bg-light-surface border border-light-outline-variant rounded-xl shadow-sm overflow-hidden flex flex-col justify-between">
+            <div class="px-gutter-lg py-3 bg-light-surface-container-low border-b border-light-outline-variant flex items-center justify-between">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Sales Profitability &amp; Customer Balances</span>
+              <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">Financial Report</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="grid grid-cols-3 gap-gutter-md">
+                <div class="border border-light-outline-variant rounded-lg p-3">
+                  <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Net Revenue</p>
+                  <p class="font-title text-title-lg text-light-on-surface tabular-nums mt-1" data-design-text-token="title-lg">PKR 4.82M</p>
+                </div>
+                <div class="border border-light-outline-variant rounded-lg p-3">
+                  <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">FIFO Cost</p>
+                  <p class="font-title text-title-lg text-light-on-surface tabular-nums mt-1" data-design-text-token="title-lg">PKR 3.67M</p>
+                </div>
+                <div class="border border-light-outline-variant rounded-lg p-3 bg-success-container">
+                  <p class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">Net Profit</p>
+                  <p class="font-title text-title-lg text-on-success-container tabular-nums mt-1" data-design-text-token="title-lg">PKR 1.15M</p>
+                </div>
+              </div>
+              <div class="border border-light-outline-variant rounded-lg divide-y divide-light-outline-variant">
+                <div class="px-gutter-md py-2.5 flex items-center justify-between">
+                  <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Bismillah Mart — Ledger Balance</span>
+                  <span class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">PKR 142,800</span>
+                </div>
+                <div class="px-gutter-md py-2.5 flex items-center justify-between">
+                  <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Khyber Cash &amp; Carry — Ledger Balance</span>
+                  <span class="font-label text-label-md text-warning tabular-nums" data-design-text-token="label-md">PKR 86,400</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6 & 7: Built for Wholesale Businesses + Team and Access Management -->
+    <section class="py-section lg:py-section-lg bg-navy text-on-navy" style="background-image: radial-gradient(#1E293B 1px, transparent 1px); background-size: 24px 24px;">
+      <div class="max-w-7xl mx-auto px-page-margin lg:px-gutter-xl grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl items-center">
+        <div class="flex flex-col gap-gutter-md">
+          <span class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-navy-muted border border-dark-outline-variant font-label text-label-sm text-dark-primary" data-design-text-token="label-sm">
+            Purpose-Built Architecture
+          </span>
+          <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-navy text-balance" data-design-text-token="headline-lg">
+            Built for Wholesale Businesses
+          </h2>
+          <p class="font-body text-body-md text-on-navy-muted text-pretty" data-design-text-token="body-md">
+            INVENTOVEN is designed specifically for wholesale operations requiring structured product, inventory, purchase, sales, customer, supplier, and financial management.
+          </p>
+          <p class="font-body text-body-md text-on-navy-muted text-pretty" data-design-text-token="body-md">
+            Whether you manage a single warehouse or multiple branches with field salesmen, every record stays linked and auditable.
+          </p>
+        </div>
+
+        <div class="bg-navy-muted/75 backdrop-blur-md border border-dark-outline-variant rounded-xl p-gutter-xl shadow-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h3 class="font-headline text-headline-sm text-on-navy" data-design-text-token="headline-sm">Team and Access Management</h3>
+            <span class="material-symbols-outlined text-dark-primary" aria-hidden="true">admin_panel_settings</span>
+          </div>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <li class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-dark-primary" aria-hidden="true">check_circle</span>
+              <span class="font-body text-body-sm text-on-navy" data-design-text-token="body-sm">Multiple users</span>
+            </li>
+            <li class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-dark-primary" aria-hidden="true">check_circle</span>
+              <span class="font-body text-body-sm text-on-navy" data-design-text-token="body-sm">Role-based access</span>
+            </li>
+            <li class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-dark-primary" aria-hidden="true">check_circle</span>
+              <span class="font-body text-body-sm text-on-navy" data-design-text-token="body-sm">Permission management</span>
+            </li>
+            <li class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-dark-primary" aria-hidden="true">check_circle</span>
+              <span class="font-body text-body-sm text-on-navy" data-design-text-token="body-sm">Business-specific workspaces</span>
+            </li>
+            <li class="flex items-center gap-gutter-sm sm:col-span-2">
+              <span class="material-symbols-outlined text-dark-primary" aria-hidden="true">check_circle</span>
+              <span class="font-body text-body-sm text-on-navy" data-design-text-token="body-sm">Activity and transaction logs</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: Pricing Preview -->
+    <section class="py-section lg:py-section-lg bg-light-surface-container-low border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin lg:px-gutter-xl">
+        <div class="max-w-2xl mx-auto text-center mb-gutter-xl">
+          <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface mb-gutter-sm" data-design-text-token="headline-lg">
+            Simple, Transparent Pricing
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            Choose a flexible subscription or a one-time lifetime license. Every plan includes a 7-day free trial.
+          </p>
+        </div>
+
+        <!-- Subscription Plans -->
+        <div class="mb-gutter-xl">
+          <p class="font-label text-label-md text-light-on-surface-variant mb-gutter-md" data-design-text-token="label-md">Subscription Plans</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <!-- Monthly -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface border border-light-outline-variant rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <div>
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Monthly</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Flexible month-to-month access for growing wholesale teams.</p>
+                </div>
+                <p class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">PKR 5,000<span class="font-body text-body-sm text-light-on-surface-variant">/month</span></p>
+                <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-on-surface-variant">
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">check</span>Complete INVENTOVEN system</li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">check</span>Up to 5 users &amp; 2 branches</li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">check</span>Unlimited products &amp; standard support</li>
+                </ul>
+              </div>
+              <footer class="flex flex-col sm:flex-row gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+                <a href="../pricing/Pricing.html" class="flex-1 text-center py-2.5 px-4 rounded bg-light-primary-container text-light-on-primary-container hover:bg-light-primary font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">Start 7-Day Free Trial</a>
+                <a href="../pricing/Pricing.html" class="flex-1 text-center py-2.5 px-4 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">Buy Now</a>
+              </footer>
+            </article>
+
+            <!-- Yearly -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface border-2 border-light-primary-container rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-lg shadow-sm">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Yearly</h3>
+                    <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Save PKR 6,000 compared with 12 monthly payments.</p>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-light-primary-tint text-light-on-primary-tint font-label text-label-sm shrink-0" data-design-text-token="label-sm">Save PKR 6,000</span>
+                </div>
+                <p class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">PKR 54,000<span class="font-body text-body-sm text-light-on-surface-variant">/year</span></p>
+                <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-on-surface-variant">
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">check</span>Everything in Monthly</li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">check</span>Up to 5 users &amp; 2 branches</li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">check</span>Unlimited products &amp; standard support</li>
+                </ul>
+              </div>
+              <footer class="flex flex-col sm:flex-row gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+                <a href="../pricing/Pricing.html" class="flex-1 text-center py-2.5 px-4 rounded bg-light-primary-container text-light-on-primary-container hover:bg-light-primary font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">Start 7-Day Free Trial</a>
+                <a href="../pricing/Pricing.html" class="flex-1 text-center py-2.5 px-4 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">Buy Now</a>
+              </footer>
+            </article>
+          </div>
+        </div>
+
+        <!-- Lifetime Licenses -->
+        <div>
+          <p class="font-label text-label-md text-light-on-surface-variant mb-gutter-md" data-design-text-token="label-md">Lifetime One-Time Licenses</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <!-- Lifetime Standard -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface border border-light-outline-variant rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <div>
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Lifetime Standard</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Core wholesale operations with a single one-time payment.</p>
+                </div>
+                <p class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">PKR 70,000<span class="font-body text-body-sm text-light-on-surface-variant"> one-time</span></p>
+                <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-on-surface-variant">
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">check</span>Core inventory, purchases, sales &amp; POS</li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">check</span>Up to 3 users &amp; 1 branch</li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">check</span>Unlimited products &amp; standard support</li>
+                </ul>
+              </div>
+              <footer class="flex flex-col sm:flex-row gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+                <a href="../pricing/Pricing.html" class="flex-1 text-center py-2.5 px-4 rounded bg-light-primary-container text-light-on-primary-container hover:bg-light-primary font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">Start 7-Day Free Trial</a>
+                <a href="../pricing/Pricing.html" class="flex-1 text-center py-2.5 px-4 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">Buy Now</a>
+              </footer>
+            </article>
+
+            <!-- Lifetime Premium -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface border border-light-outline-variant rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <div>
+                  <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Lifetime Premium</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Full advanced suite for multi-branch wholesale enterprises.</p>
+                </div>
+                <p class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">PKR 120,000<span class="font-body text-body-sm text-light-on-surface-variant"> one-time</span></p>
+                <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-on-surface-variant">
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">check</span>Advanced inventory, finance &amp; complete reports</li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">check</span>Unlimited users &amp; up to 5 branches</li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">check</span>Backup &amp; restore + priority support</li>
+                </ul>
+              </div>
+              <footer class="flex flex-col sm:flex-row gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+                <a href="../pricing/Pricing.html" class="flex-1 text-center py-2.5 px-4 rounded bg-light-primary-container text-light-on-primary-container hover:bg-light-primary font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">Start 7-Day Free Trial</a>
+                <a href="../pricing/Pricing.html" class="flex-1 text-center py-2.5 px-4 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">Buy Now</a>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9: Frequently Asked Questions -->
+    <section class="py-section lg:py-section-lg bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-4xl mx-auto px-page-margin lg:px-gutter-xl">
+        <div class="text-center mb-gutter-xl">
+          <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface mb-gutter-sm" data-design-text-token="headline-lg">
+            Frequently Asked Questions
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            Answers to common questions about INVENTOVEN plans, trials, and capabilities.
+          </p>
+        </div>
+
+        <!-- COMPONENT: accordion-group -->
+        <div data-component-id="accordion-group" data-component-type="accordion" data-component-variant="group" class="flex flex-col gap-gutter-sm">
+          <details name="home-faq" class="group bg-light-surface border border-light-outline-variant rounded-lg overflow-hidden" open>
+            <summary class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">What is INVENTOVEN?</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">INVENTOVEN is a centralized wholesale inventory and business management platform developed by Devntom Solutions to manage products, purchases, sales, POS, customers, suppliers, finances, and reports.</p>
+            </div>
+          </details>
+
+          <details name="home-faq" class="group bg-light-surface border border-light-outline-variant rounded-lg overflow-hidden">
+            <summary class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Who should use INVENTOVEN?</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">INVENTOVEN is built for wholesale businesses that need structured control over inventory batches, supplier purchases, credit sales, salesman handovers, and financial visibility.</p>
+            </div>
+          </details>
+
+          <details name="home-faq" class="group bg-light-surface border border-light-outline-variant rounded-lg overflow-hidden">
+            <summary class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">What features are included?</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">INVENTOVEN includes inventory management, batch &amp; FIFO tracking, purchase orders, sales &amp; POS, customer and supplier ledgers, salesman management, order verification, sales returns, accounts &amp; finance, reports, and role-based user access.</p>
+            </div>
+          </details>
+
+          <details name="home-faq" class="group bg-light-surface border border-light-outline-variant rounded-lg overflow-hidden">
+            <summary class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Is there a free trial?</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Yes. Every plan comes with a free trial so you can evaluate the platform with your business workflow before committing.</p>
+            </div>
+          </details>
+
+          <details name="home-faq" class="group bg-light-surface border border-light-outline-variant rounded-lg overflow-hidden">
+            <summary class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">How long does the free trial last?</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">The free trial lasts 7 days across all four plans, with no immediate payment required to begin.</p>
+            </div>
+          </details>
+
+          <details name="home-faq" class="group bg-light-surface border border-light-outline-variant rounded-lg overflow-hidden">
+            <summary class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Can I purchase directly without using the trial?</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Yes. You can select Buy Now on any Monthly, Yearly, Lifetime Standard, or Lifetime Premium plan to purchase directly.</p>
+            </div>
+          </details>
+
+          <details name="home-faq" class="group bg-light-surface border border-light-outline-variant rounded-lg overflow-hidden">
+            <summary class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">What payment methods are available?</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">INVENTOVEN supports Stripe, GoPayFast, and Manual Bank/Wallet Payment.</p>
+            </div>
+          </details>
+
+          <details name="home-faq" class="group bg-light-surface border border-light-outline-variant rounded-lg overflow-hidden">
+            <summary class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">What is the difference between Monthly and Yearly?</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Both include the complete INVENTOVEN system for up to 5 users and 2 branches. Monthly is billed at PKR 5,000/month, while Yearly is PKR 54,000/year—saving PKR 6,000 annually.</p>
+            </div>
+          </details>
+
+          <details name="home-faq" class="group bg-light-surface border border-light-outline-variant rounded-lg overflow-hidden">
+            <summary class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">What is the difference between Lifetime Standard and Lifetime Premium?</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Lifetime Standard (PKR 70,000 one-time) covers core modules for up to 3 users and 1 branch. Lifetime Premium (PKR 120,000 one-time) unlocks advanced inventory and financial modules, complete reports, granular permissions, backup &amp; restore, unlimited users, up to 5 branches, and priority support.</p>
+            </div>
+          </details>
+
+          <details name="home-faq" class="group bg-light-surface border border-light-outline-variant rounded-lg overflow-hidden">
+            <summary class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Can I manage multiple employees?</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Yes. You can add team members with role-based access, permissions, and activity logs based on your plan&#39;s user limit.</p>
+            </div>
+          </details>
+
+          <details name="home-faq" class="group bg-light-surface border border-light-outline-variant rounded-lg overflow-hidden">
+            <summary class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Can I upgrade my plan?</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Yes. You can upgrade your plan whenever your business requires additional users, branches, or advanced capabilities.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: Final CTA -->
+    <section class="py-section lg:py-section-lg bg-light-primary-tint">
+      <div class="max-w-4xl mx-auto px-page-margin lg:px-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+        <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">
+          Take Control of Your Wholesale Business Today.
+        </h2>
+        <p class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-2xl" data-design-text-token="body-lg">
+          Start your seven-day free trial and experience centralized inventory, sales and business management.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md mt-gutter-xs">
+          <a href="../pricing/Pricing.html" class="inline-flex items-center justify-center px-gutter-lg py-3.5 rounded bg-light-primary-container text-light-on-primary-container hover:bg-light-primary font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">Start Free Trial</a>
+          <a href="../pricing/Pricing.html" class="inline-flex items-center justify-center px-gutter-lg py-3.5 rounded bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">View Pricing</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Section 11: Global Footer -->
+  
+
+  <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      if (btn && menu) {
+        btn.addEventListener('click', function () {
+          var isHidden = menu.classList.contains('hidden');
+          menu.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
