@@ -560,54 +560,56 @@ export default function SettingsWorkspace({
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Backup Code</th>
-                  <th className="px-4 py-3 font-semibold">Created</th>
-                  <th className="px-4 py-3 font-semibold">Records</th>
-                  <th className="px-4 py-3 font-semibold text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {backups.map((b) => (
-                  <tr key={b.id}>
-                    <td className="px-4 py-3 font-mono font-bold">{b.backupCode}</td>
-                    <td className="px-4 py-3 text-slate-500">
-                      {formatDateTime(b.createdAt)} · {b.createdByEmail}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">
-                      Products: {b.counts?.products ?? 0}, Customers:{" "}
-                      {b.counts?.customers ?? 0}, Invoices: {b.counts?.salesInvoices ?? 0}
-                    </td>
-                    <td className="px-4 py-3 text-right space-x-2">
-                      <button
-                        type="button"
-                        onClick={() => void downloadBackup(b.id)}
-                        className="inline-flex items-center gap-1 rounded border px-2.5 py-1 font-semibold"
-                      >
-                        <FiDownload className="h-3 w-3" />
-                        JSON
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setConfirmRestore({
-                            mode: "snapshot",
-                            backupId: b.id,
-                            label: `snapshot ${b.backupCode}`,
-                          })
-                        }
-                        className="inline-flex items-center gap-1 rounded bg-[#1D4ED8] px-2.5 py-1 font-semibold text-white"
-                      >
-                        <FiRotateCcw className="h-3 w-3" />
-                        Controlled Restore
-                      </button>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Backup Code</th>
+                    <th className="px-4 py-3 font-semibold">Created</th>
+                    <th className="px-4 py-3 font-semibold">Records</th>
+                    <th className="px-4 py-3 font-semibold text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {backups.map((b) => (
+                    <tr key={b.id}>
+                      <td className="px-4 py-3 font-mono font-bold">{b.backupCode}</td>
+                      <td className="px-4 py-3 text-slate-500">
+                        {formatDateTime(b.createdAt)} · {b.createdByEmail}
+                      </td>
+                      <td className="px-4 py-3 text-slate-600">
+                        Products: {b.counts?.products ?? 0}, Customers:{" "}
+                        {b.counts?.customers ?? 0}, Invoices: {b.counts?.salesInvoices ?? 0}
+                      </td>
+                      <td className="px-4 py-3 text-right space-x-2">
+                        <button
+                          type="button"
+                          onClick={() => void downloadBackup(b.id)}
+                          className="inline-flex items-center gap-1 rounded border px-2.5 py-1 font-semibold"
+                        >
+                          <FiDownload className="h-3 w-3" />
+                          JSON
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmRestore({
+                              mode: "snapshot",
+                              backupId: b.id,
+                              label: `snapshot ${b.backupCode}`,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded bg-[#1D4ED8] px-2.5 py-1 font-semibold text-white"
+                        >
+                          <FiRotateCcw className="h-3 w-3" />
+                          Controlled Restore
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
           <ConfirmDialog
             open={Boolean(confirmRestore)}

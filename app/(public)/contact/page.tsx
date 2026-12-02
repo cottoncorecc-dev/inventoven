@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FiMail, FiMapPin, FiPhone } from "react-icons/fi";
+import { FiClock, FiMail, FiMapPin, FiMessageSquare } from "react-icons/fi";
 import { ContactForm } from "@/components/website/ContactForm";
 import {
   DEFAULT_CONTACT_CONTENT,
@@ -7,7 +7,7 @@ import {
   getWebsiteSectionContent,
 } from "@/lib/website/content";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -23,15 +23,16 @@ export default async function ContactPage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
+    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-12">
       <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-          {content.eyebrow}
+        <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+          <FiMessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{content.eyebrow}</span>
         </p>
-        <h1 className="mt-2 font-display text-3xl font-bold text-[#0F294A] sm:text-4xl">
+        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0F294A] sm:text-4xl text-balance">
           {content.title}
         </h1>
-        <p className="mt-3 text-base text-slate-600">
+        <p className="mt-4 text-base text-slate-600 leading-relaxed">
           {content.subtitle}
         </p>
       </div>
@@ -42,30 +43,37 @@ export default async function ContactPage() {
         </div>
 
         <aside className="space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-6">
             <h2 className="font-display text-lg font-bold text-[#0F294A]">
               Contact Information
             </h2>
-            <div className="space-y-4 text-sm text-slate-600">
+            <div className="space-y-5 text-sm text-slate-600">
               <div className="flex items-start gap-3">
-                <FiMail className="h-4 w-4 text-[#1D4ED8] mt-1 shrink-0" />
+                <FiMail className="h-4 w-4 text-[#1D4ED8] mt-1 shrink-0" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold text-slate-900">Email</p>
-                  <p>{content.supportEmail}</p>
+                  <p className="font-semibold text-slate-900">Support Email</p>
+                  <p className="mt-0.5">{content.supportEmail}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <FiPhone className="h-4 w-4 text-[#1D4ED8] mt-1 shrink-0" />
+                <FiMail className="h-4 w-4 text-[#1D4ED8] mt-1 shrink-0" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold text-slate-900">Sales Email</p>
+                  <p className="mt-0.5">{content.salesEmail || "sales@devntomsolutions.com"}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <FiClock className="h-4 w-4 text-[#1D4ED8] mt-1 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-slate-900">Support Hours</p>
-                  <p>{content.supportHours}</p>
+                  <p className="mt-0.5">{content.supportHours}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <FiMapPin className="h-4 w-4 text-[#1D4ED8] mt-1 shrink-0" />
+                <FiMapPin className="h-4 w-4 text-[#1D4ED8] mt-1 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-slate-900">Company</p>
-                  <p>{content.companyLabel}</p>
+                  <p className="mt-0.5">{content.companyLabel}</p>
                 </div>
               </div>
             </div>

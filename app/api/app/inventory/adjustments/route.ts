@@ -1,11 +1,19 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
 import { performStockAdjustment } from "@/lib/services/inventory";
 
 const adjSchema = z.object({
-  productId: z.string().trim().min(12),
-  batchId: z.string().trim().optional(),
+  productId: z
+    .string()
+    .trim()
+    .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid product ID."),
+  batchId: z
+    .string()
+    .trim()
+    .optional()
+    .refine((v) => !v || mongoose.Types.ObjectId.isValid(v), "Invalid batch ID."),
   adjustmentType: z.enum(["increase", "decrease", "recount"]),
   quantityValue: z.coerce.number().min(0),
   reason: z.string().trim().min(3, "Adjustment reason is required.").max(500),

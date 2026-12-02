@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { FiDownload, FiPrinter, FiUpload } from "react-icons/fi";
+import { FiDownload, FiPrinter, FiSearch, FiUpload } from "react-icons/fi";
 import {
   formatMoney,
   ModuleHeader,
   PrintPreviewModal,
   QuickLinkBar,
+  SkeletonTableRows,
   StatusBadge,
 } from "@/components/business/modules/ui-helpers";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -364,58 +365,80 @@ export default function CustomersWorkspace({
       {/* ALL CUSTOMERS */}
       {mode === "list" && (
         <div className="space-y-3">
-          <input
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search shop name, phone, or area..."
-            className="w-full max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[220px] max-w-sm">
+              <FiSearch
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search shop name, phone, or area..."
+                aria-label="Search customers by shop name, phone, or area"
+                className="w-full h-10 rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
+              />
+            </div>
+            {q ? (
+              <button
+                type="button"
+                onClick={() => setQ("")}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Reset
+              </button>
+            ) : null}
+          </div>
           <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Shop / Owner</th>
-                  <th className="px-4 py-3 font-semibold">Phone / Area</th>
-                  <th className="px-4 py-3 font-semibold">Salesman</th>
-                  <th className="px-4 py-3 font-semibold text-right">Credit Limit</th>
-                  <th className="px-4 py-3 font-semibold text-right">Balance</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {loading ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b text-slate-600 uppercase">
                   <tr>
-                    <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
-                      Loading...
-                    </td>
+                    <th className="px-4 py-3 font-semibold">Shop / Owner</th>
+                    <th className="px-4 py-3 font-semibold">Phone / Area</th>
+                    <th className="px-4 py-3 font-semibold">Salesman</th>
+                    <th className="px-4 py-3 font-semibold text-right">Credit Limit</th>
+                    <th className="px-4 py-3 font-semibold text-right">Balance</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
                   </tr>
-                ) : (
-                  filtered.map((c) => (
-                    <tr key={c.id}>
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-slate-900">{c.shopName}</p>
-                        <p className="text-[11px] text-slate-500">{c.ownerName || "—"}</p>
-                      </td>
-                      <td className="px-4 py-3 text-slate-600">
-                        <p>{c.phone}</p>
-                        <p className="text-[11px]">{c.area || "—"}</p>
-                      </td>
-                      <td className="px-4 py-3">{c.assignedSalesmanName || "Unassigned"}</td>
-                      <td className="px-4 py-3 text-right font-mono">
-                        {formatMoney(c.creditLimit, currency)}
-                      </td>
-                      <td className="px-4 py-3 text-right font-mono font-bold text-[#0F294A]">
-                        {formatMoney(c.currentBalance, currency)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={c.status} />
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {loading ? (
+                    <SkeletonTableRows columns={6} rows={5} />
+                  ) : filtered.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                        No customers match your search.
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : (
+                    filtered.map((c) => (
+                      <tr key={c.id}>
+                        <td className="px-4 py-3">
+                          <p className="font-semibold text-slate-900">{c.shopName}</p>
+                          <p className="text-[11px] text-slate-500">{c.ownerName || "—"}</p>
+                        </td>
+                        <td className="px-4 py-3 text-slate-600">
+                          <p>{c.phone}</p>
+                          <p className="text-[11px]">{c.area || "—"}</p>
+                        </td>
+                        <td className="px-4 py-3">{c.assignedSalesmanName || "Unassigned"}</td>
+                        <td className="px-4 py-3 text-right font-mono">
+                          {formatMoney(c.creditLimit, currency)}
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono font-bold text-[#0F294A]">
+                          {formatMoney(c.currentBalance, currency)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <StatusBadge status={c.status} />
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -610,46 +633,48 @@ export default function CustomersWorkspace({
       {/* OUTSTANDING AGING */}
       {mode === "outstanding" && (
         <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Shop</th>
-                <th className="px-4 py-3 font-semibold text-right">Current</th>
-                <th className="px-4 py-3 font-semibold text-right">1–30 Days</th>
-                <th className="px-4 py-3 font-semibold text-right">31–60 Days</th>
-                <th className="px-4 py-3 font-semibold text-right">61–90 Days</th>
-                <th className="px-4 py-3 font-semibold text-right">90+ Days</th>
-                <th className="px-4 py-3 font-semibold text-right">Total Balance</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {customers
-                .filter((c) => c.currentBalance > 0)
-                .map((c) => (
-                  <tr key={c.id}>
-                    <td className="px-4 py-3 font-semibold text-slate-900">{c.shopName}</td>
-                    <td className="px-4 py-3 text-right font-mono">
-                      {formatMoney(c.aging?.current ?? 0, currency)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono">
-                      {formatMoney(c.aging?.d1_30 ?? 0, currency)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono text-amber-700">
-                      {formatMoney(c.aging?.d31_60 ?? 0, currency)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono text-orange-700">
-                      {formatMoney(c.aging?.d61_90 ?? 0, currency)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono text-red-700">
-                      {formatMoney(c.aging?.d90_plus ?? 0, currency)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono font-bold text-[#0F294A]">
-                      {formatMoney(c.currentBalance, currency)}
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Shop</th>
+                  <th className="px-4 py-3 font-semibold text-right">Current</th>
+                  <th className="px-4 py-3 font-semibold text-right">1–30 Days</th>
+                  <th className="px-4 py-3 font-semibold text-right">31–60 Days</th>
+                  <th className="px-4 py-3 font-semibold text-right">61–90 Days</th>
+                  <th className="px-4 py-3 font-semibold text-right">90+ Days</th>
+                  <th className="px-4 py-3 font-semibold text-right">Total Balance</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {customers
+                  .filter((c) => c.currentBalance > 0)
+                  .map((c) => (
+                    <tr key={c.id}>
+                      <td className="px-4 py-3 font-semibold text-slate-900">{c.shopName}</td>
+                      <td className="px-4 py-3 text-right font-mono">
+                        {formatMoney(c.aging?.current ?? 0, currency)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono">
+                        {formatMoney(c.aging?.d1_30 ?? 0, currency)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono text-amber-700">
+                        {formatMoney(c.aging?.d31_60 ?? 0, currency)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono text-orange-700">
+                        {formatMoney(c.aging?.d61_90 ?? 0, currency)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono text-red-700">
+                        {formatMoney(c.aging?.d90_plus ?? 0, currency)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-bold text-[#0F294A]">
+                        {formatMoney(c.currentBalance, currency)}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -749,41 +774,43 @@ export default function CustomersWorkspace({
           </form>
 
           <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Receipt #</th>
-                  <th className="px-4 py-3 font-semibold">Shop</th>
-                  <th className="px-4 py-3 font-semibold">Method / Date</th>
-                  <th className="px-4 py-3 font-semibold text-right">Amount</th>
-                  <th className="px-4 py-3 font-semibold text-right">Receipt</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {payments.map((p) => (
-                  <tr key={p.id}>
-                    <td className="px-4 py-3 font-mono font-bold">{p.receiptNumber}</td>
-                    <td className="px-4 py-3 font-semibold">{p.customerName}</td>
-                    <td className="px-4 py-3 text-slate-500">
-                      {p.paymentMethod} · {formatDateShort(p.paymentDate)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono font-bold text-emerald-700">
-                      {formatMoney(p.amount, currency)}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setPrintReceipt(p)}
-                        className="inline-flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-semibold"
-                      >
-                        <FiPrinter className="h-3 w-3" />
-                        Print
-                      </button>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Receipt #</th>
+                    <th className="px-4 py-3 font-semibold">Shop</th>
+                    <th className="px-4 py-3 font-semibold">Method / Date</th>
+                    <th className="px-4 py-3 font-semibold text-right">Amount</th>
+                    <th className="px-4 py-3 font-semibold text-right">Receipt</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {payments.map((p) => (
+                    <tr key={p.id}>
+                      <td className="px-4 py-3 font-mono font-bold">{p.receiptNumber}</td>
+                      <td className="px-4 py-3 font-semibold">{p.customerName}</td>
+                      <td className="px-4 py-3 text-slate-500">
+                        {p.paymentMethod} · {formatDateShort(p.paymentDate)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-bold text-emerald-700">
+                        {formatMoney(p.amount, currency)}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setPrintReceipt(p)}
+                          className="inline-flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-semibold"
+                        >
+                          <FiPrinter className="h-3 w-3" />
+                          Print
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

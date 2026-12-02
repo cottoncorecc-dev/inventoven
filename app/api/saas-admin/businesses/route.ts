@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiSaasAdmin } from "@/lib/auth/guards";
@@ -13,7 +14,10 @@ import { Subscription } from "@/models/Subscription";
 import { User } from "@/models/User";
 
 const patchBusinessSchema = z.object({
-  businessId: z.string().min(1),
+  businessId: z
+    .string()
+    .trim()
+    .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid business ID."),
   action: z.enum(["suspend", "reactivate", "update_subscription"]),
   status: z
     .enum(["Trial", "Active", "Lifetime", "Expired", "Cancelled", "Pending Payment"])
@@ -31,7 +35,10 @@ export async function GET(req: NextRequest) {
 
   await ensureBaseCatalogSeeded();
   const statusFilter = req.nextUrl.searchParams.get("status")?.trim();
-  const bizQuery: Record<string, unknown> = statusFilter ? { status: statusFilter } : {};
+  const bizQuery: Record<string, unknown> =
+    statusFilter === "active" || statusFilter === "suspended"
+      ? { status: statusFilter }
+      : {};
 
   const businesses = await Business.find(bizQuery)
     .sort({ createdAt: -1 })

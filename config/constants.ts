@@ -1,6 +1,20 @@
-import type { CurrencyCode, CurrencyConfig, PlanConfig } from "@/types";
+import type {
+  BankAndWalletDetails,
+  CurrencyCode,
+  CurrencyConfig,
+  PlanConfig,
+} from "@/types";
 
 export const TRIAL_DURATION_DAYS = 7;
+
+export const SUPPORTED_CURRENCY_CODES: CurrencyCode[] = [
+  "PKR",
+  "USD",
+  "EUR",
+  "GBP",
+  "AED",
+  "SAR",
+];
 
 export const DEFAULT_CURRENCY: CurrencyCode = "PKR";
 
@@ -21,7 +35,16 @@ export const DEFAULT_CURRENCIES: CurrencyConfig[] = [
     exchangeRateFromPKR: 0.0036,
     isDefault: false,
     isActive: true,
-    supportedProviders: ["stripe", "manual_bank_transfer"],
+    supportedProviders: ["stripe"],
+  },
+  {
+    code: "EUR",
+    name: "Euro",
+    symbol: "€",
+    exchangeRateFromPKR: 0.0033,
+    isDefault: false,
+    isActive: true,
+    supportedProviders: ["stripe"],
   },
   {
     code: "GBP",
@@ -30,16 +53,7 @@ export const DEFAULT_CURRENCIES: CurrencyConfig[] = [
     exchangeRateFromPKR: 0.0028,
     isDefault: false,
     isActive: true,
-    supportedProviders: ["stripe", "manual_bank_transfer"],
-  },
-  {
-    code: "SAR",
-    name: "Saudi Riyal",
-    symbol: "SAR",
-    exchangeRateFromPKR: 0.0135,
-    isDefault: false,
-    isActive: true,
-    supportedProviders: ["stripe", "manual_bank_transfer"],
+    supportedProviders: ["stripe"],
   },
   {
     code: "AED",
@@ -48,71 +62,68 @@ export const DEFAULT_CURRENCIES: CurrencyConfig[] = [
     exchangeRateFromPKR: 0.0132,
     isDefault: false,
     isActive: true,
-    supportedProviders: ["stripe", "manual_bank_transfer"],
+    supportedProviders: ["stripe"],
+  },
+  {
+    code: "SAR",
+    name: "Saudi Riyal",
+    symbol: "SAR",
+    exchangeRateFromPKR: 0.0135,
+    isDefault: false,
+    isActive: true,
+    supportedProviders: ["stripe"],
   },
 ];
 
 export const DEFAULT_PLANS: PlanConfig[] = [
   {
-    code: "lifetime_40000",
-    name: "Starter Lifetime",
-    billingType: "lifetime",
+    code: "monthly_5000",
+    name: "Monthly Plan",
+    billingType: "monthly",
     baseCurrency: "PKR",
-    basePrice: 40000,
+    basePrice: 5000,
+    discountPercent: 0,
+    discountLabel: "",
     description:
-      "Ideal for small wholesale businesses starting digital inventory management.",
+      "Complete wholesale business management system billed monthly with flexible recurring access.",
     features: [
-      "Product management",
-      "Categories, brands and units",
-      "Inventory and stock overview",
-      "Purchase and supplier management",
-      "Sales and customer management",
-      "Sales invoices",
-      "Basic POS",
-      "Batch inventory and FIFO",
-      "Customer and supplier ledgers",
-      "Basic reports",
-      "1 business",
-      "2 users",
-      "Up to 500 products",
-      "1 branch",
+      "Complete business management system",
+      "All standard and advanced modules",
+      "Up to 5 users",
+      "Up to 2 branches",
+      "Unlimited products",
+      "Standard support",
     ],
     limits: {
       businesses: "1 business",
-      users: "2 users",
-      products: "Up to 500 products",
-      branches: "1 branch",
+      users: "Up to 5 users",
+      products: "Unlimited products",
+      branches: "Up to 2 branches",
       dataIsolation: "Dedicated tenant scope",
-      maxUsers: 2,
-      maxProducts: 500,
-      maxBranches: 1,
+      maxUsers: 5,
+      maxProducts: null,
+      maxBranches: 2,
     },
     sortOrder: 1,
     isActive: true,
   },
   {
-    code: "lifetime_70000",
-    name: "Professional Lifetime",
-    billingType: "lifetime",
+    code: "yearly_54000",
+    name: "Yearly Plan",
+    billingType: "yearly",
     baseCurrency: "PKR",
-    basePrice: 70000,
+    basePrice: 54000,
+    discountPercent: 10,
+    discountLabel: "Save PKR 6,000 annually",
     description:
-      "Ideal for growing wholesale businesses with sales teams.",
+      "Everything in Monthly with annual billing convenience and PKR 6,000 yearly savings.",
     features: [
-      "Everything in Starter",
-      "Unlimited products",
+      "Everything in Monthly",
       "Up to 5 users",
       "Up to 2 branches",
-      "Advanced POS",
-      "Salesman management and performance",
-      "Order verification with digital signatures",
-      "Sales returns and approval workflow",
-      "Advanced customer credit management",
-      "Batch-wise profit reports",
-      "Product-wise profit reports",
-      "Expense management",
-      "CSV import and export",
-      "Advanced inventory management",
+      "Unlimited products",
+      "Standard support",
+      "Save PKR 6,000 annually",
     ],
     limits: {
       businesses: "1 business",
@@ -128,25 +139,63 @@ export const DEFAULT_PLANS: PlanConfig[] = [
     isActive: true,
   },
   {
-    code: "lifetime_120000",
-    name: "Enterprise Lifetime",
+    code: "lifetime_standard",
+    name: "Lifetime Standard",
+    billingType: "lifetime",
+    baseCurrency: "PKR",
+    basePrice: 70000,
+    discountPercent: 0,
+    discountLabel: "",
+    description:
+      "Core wholesale inventory, purchasing, sales, POS, returns, and order verification on a one-time license.",
+    features: [
+      "Core inventory and business management",
+      "Sales and purchase management",
+      "POS",
+      "Customer and supplier management",
+      "Sales returns",
+      "Order verification",
+      "Standard reports",
+      "Basic finance and activity logs",
+      "Up to 3 users",
+      "1 branch",
+      "Unlimited products",
+      "Standard support",
+    ],
+    limits: {
+      businesses: "1 business",
+      users: "Up to 3 users",
+      products: "Unlimited products",
+      branches: "1 branch",
+      dataIsolation: "Dedicated tenant scope",
+      maxUsers: 3,
+      maxProducts: null,
+      maxBranches: 1,
+    },
+    sortOrder: 3,
+    isActive: true,
+  },
+  {
+    code: "lifetime_premium",
+    name: "Lifetime Premium",
     billingType: "lifetime",
     baseCurrency: "PKR",
     basePrice: 120000,
+    discountPercent: 0,
+    discountLabel: "",
     description:
-      "Ideal for established wholesale businesses with larger teams and operations.",
+      "Full enterprise INVENTOVEN suite with advanced finance, complete analytics, backups, and unlimited users.",
     features: [
-      "Everything in Professional",
-      "Unlimited products",
-      "Unlimited users",
-      "Up to 5 branches",
+      "Everything in Lifetime Standard",
+      "Advanced inventory management",
       "Advanced financial management",
       "Complete reports and analytics",
-      "Advanced role and permission management",
-      "Detailed activity and transaction logs",
-      "Advanced stock and batch controls",
-      "Advanced business settings",
+      "Advanced permissions",
+      "Complete activity and transaction logs",
       "Backup and restore",
+      "Up to 5 branches",
+      "Unlimited users",
+      "Unlimited products",
       "Priority support",
     ],
     limits: {
@@ -159,42 +208,6 @@ export const DEFAULT_PLANS: PlanConfig[] = [
       maxProducts: null,
       maxBranches: 5,
     },
-    sortOrder: 3,
-    isActive: true,
-  },
-  {
-    code: "monthly_5000",
-    name: "Monthly Subscription",
-    billingType: "monthly",
-    baseCurrency: "PKR",
-    basePrice: 5000,
-    description:
-      "Ideal for businesses that prefer monthly payments instead of a lifetime purchase.",
-    features: [
-      "Complete INVENTOVEN system",
-      "All available business modules",
-      "Unlimited products",
-      "Up to 5 users",
-      "Up to 2 branches",
-      "Inventory and batch management",
-      "Purchases and sales",
-      "POS and salesman management",
-      "Order verification",
-      "Returns and financial management",
-      "Reports and analytics",
-      "Backup and restore",
-      "Standard support",
-    ],
-    limits: {
-      businesses: "1 business",
-      users: "Up to 5 users",
-      products: "Unlimited products",
-      branches: "Up to 2 branches",
-      dataIsolation: "Dedicated tenant scope",
-      maxUsers: 5,
-      maxProducts: null,
-      maxBranches: 2,
-    },
     sortOrder: 4,
     isActive: true,
   },
@@ -202,32 +215,47 @@ export const DEFAULT_PLANS: PlanConfig[] = [
 
 export const PROVIDER_SETTLEMENT_CURRENCIES: Record<
   "stripe" | "gopayfast" | "manual_bank_transfer",
-  { label: string; settlementCurrency: CurrencyCode; notes: string }
+  {
+    label: string;
+    supportedCurrencies: CurrencyCode[];
+    defaultSettlementCurrency: CurrencyCode;
+    notes: string;
+  }
 > = {
   stripe: {
     label: "Stripe",
-    settlementCurrency: "USD",
-    notes: "Stripe settles online card payments in USD when selected.",
+    supportedCurrencies: ["USD", "EUR", "GBP", "AED", "SAR"],
+    defaultSettlementCurrency: "USD",
+    notes:
+      "Stripe processes international card & recurring subscriptions directly in USD, EUR, GBP, AED, or SAR.",
   },
   gopayfast: {
     label: "GoPayFast",
-    settlementCurrency: "PKR",
-    notes: "GoPayFast processes local online payments in PKR.",
+    supportedCurrencies: ["PKR"],
+    defaultSettlementCurrency: "PKR",
+    notes: "GoPayFast processes local online payments exclusively in PKR.",
   },
   manual_bank_transfer: {
-    label: "Manual Bank Transfer",
-    settlementCurrency: "PKR",
-    notes: "Manual bank transfer settles in PKR and requires SaaS Admin approval.",
+    label: "Manual Bank / Wallet Payment",
+    supportedCurrencies: ["PKR"],
+    defaultSettlementCurrency: "PKR",
+    notes:
+      "Manual Bank or Mobile Wallet transfers settle in PKR and are activated after SaaS Admin verification.",
   },
 };
 
-export const DEFAULT_BANK_DETAILS = {
+export const DEFAULT_BANK_DETAILS: BankAndWalletDetails = {
   bankName: "Configured via SaaS Admin Settings",
   accountTitle: "Devntom Solutions",
-  accountNumber: "Configure in SaaS Admin -> Settings -> Bank Details",
-  iban: "Configure in SaaS Admin -> Settings -> Bank Details",
+  accountNumber: "Configure in SaaS Admin -> Settings -> Bank & Wallet Details",
+  iban: "Configure in SaaS Admin -> Settings -> Bank & Wallet Details",
   instructions:
-    "Transfer the exact settlement amount shown at checkout, upload your payment receipt screenshot, and enter the bank transaction reference for SaaS Admin verification.",
+    "Transfer the exact payable amount shown at checkout, upload your payment receipt screenshot, and enter your transaction reference, sender name, and payment date for SaaS Admin verification.",
+  walletProvider: "JazzCash / EasyPaisa (Configured in SaaS Admin)",
+  walletAccountTitle: "Devntom Solutions",
+  walletNumber: "Configure in SaaS Admin -> Settings -> Bank & Wallet Details",
+  walletInstructions:
+    "Send the exact PKR amount to the verified mobile wallet account and attach the transfer screenshot with your TID.",
 };
 
 export function convertFromPKR(
@@ -236,9 +264,30 @@ export function convertFromPKR(
   currencies: CurrencyConfig[] = DEFAULT_CURRENCIES
 ): number {
   const currency = currencies.find((c) => c.code === targetCurrency);
-  if (!currency || currency.code === "PKR") return amountPKR;
+  if (!currency || currency.code === "PKR") return Math.round(amountPKR * 100) / 100;
   const converted = amountPKR * currency.exchangeRateFromPKR;
   return Math.round(converted * 100) / 100;
+}
+
+export function getEffectivePlanPricePKR(plan: Pick<PlanConfig, "basePrice" | "discountPercent">): number {
+  const pct = typeof plan.discountPercent === "number" && plan.discountPercent > 0 && plan.discountPercent < 100
+    ? plan.discountPercent
+    : 0;
+  if (pct <= 0) return plan.basePrice;
+  return Math.round(plan.basePrice * (1 - pct / 100));
+}
+
+export function getPlanDisplayPrice(
+  plan: Pick<PlanConfig, "basePrice" | "discountPercent" | "currencyOverrides">,
+  targetCurrency: CurrencyCode,
+  currencies: CurrencyConfig[] = DEFAULT_CURRENCIES
+): number {
+  const overrideVal = plan.currencyOverrides?.[targetCurrency];
+  if (typeof overrideVal === "number" && overrideVal > 0) {
+    return Math.round(overrideVal * 100) / 100;
+  }
+  const effectivePKR = getEffectivePlanPricePKR(plan);
+  return convertFromPKR(effectivePKR, targetCurrency, currencies);
 }
 
 export function formatMoney(
@@ -248,9 +297,10 @@ export function formatMoney(
 ): string {
   const currency = currencies.find((c) => c.code === currencyCode);
   const symbol = currency?.symbol ?? currencyCode;
+  const isZeroDecimal = currencyCode === "PKR" && Number.isInteger(amount);
   const formatted = new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: currencyCode === "PKR" ? 0 : 2,
-    maximumFractionDigits: currencyCode === "PKR" ? 0 : 2,
+    minimumFractionDigits: isZeroDecimal ? 0 : 2,
+    maximumFractionDigits: isZeroDecimal ? 0 : 2,
   }).format(amount);
   return `${symbol} ${formatted}`;
 }

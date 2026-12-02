@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiCustomer } from "@/lib/auth/guards";
@@ -147,9 +148,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const allowedPermissionKeys = new Set<string>(
+      ALL_BUSINESS_PERMISSIONS.map((p) => p.key)
+    );
+    const filteredPerms = Array.isArray(parsed.data.permissions)
+      ? parsed.data.permissions.filter((p) => allowedPermissionKeys.has(p))
+      : [];
     const perms =
-      parsed.data.permissions && parsed.data.permissions.length > 0
-        ? parsed.data.permissions
+      filteredPerms.length > 0
+        ? filteredPerms
         : DEFAULT_ROLE_PERMISSIONS[parsed.data.role];
 
     const membership = await BusinessMembership.create({
@@ -208,9 +215,9 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const membershipId = String(body.membershipId || "");
-    if (!membershipId) {
-      return NextResponse.json({ error: "membershipId is required." }, { status: 400 });
+    const membershipId = String(body.membershipId || "").trim();
+    if (!membershipId || !mongoose.Types.ObjectId.isValid(membershipId)) {
+      return NextResponse.json({ error: "Valid membershipId is required." }, { status: 400 });
     }
 
     const membership = await BusinessMembership.findOne({
@@ -234,19 +241,36 @@ export async function PATCH(req: NextRequest) {
       }
     }
     if (Array.isArray(body.permissions)) {
-      membership.permissions = body.permissions.map(String);
+      const allowedPermissionKeys = new Set<string>(
+        ALL_BUSINESS_PERMISSIONS.map((p) => p.key)
+      );
+      const filteredPerms = body.permissions
+        .map(String)
+        .filter((p: string) => allowedPermissionKeys.has(p));
+      if (filteredPerms.length === 0) {
+        return NextResponse.json(
+          { error: "At least one valid workspace permission is required." },
+          { status: 400 }
+        );
+      }
+      membership.permissions = filteredPerms;
     }
     if (body.status && ["active", "suspended"].includes(body.status)) {
       membership.status = body.status;
     }
     if (body.maxDiscountPercent !== undefined) {
-      membership.maxDiscountPercent = Math.max(
-        0,
-        Math.min(100, Number(body.maxDiscountPercent))
-      );
+      const val = Number(body.maxDiscountPercent);
+      if (!Number.isFinite(val)) {
+        return NextResponse.json({ error: "Invalid max discount percent." }, { status: 400 });
+      }
+      membership.maxDiscountPercent = Math.max(0, Math.min(100, val));
     }
     if (body.salesTarget !== undefined) {
-      membership.salesTarget = Math.max(0, Number(body.salesTarget));
+      const val = Number(body.salesTarget);
+      if (!Number.isFinite(val)) {
+        return NextResponse.json({ error: "Invalid sales target." }, { status: 400 });
+      }
+      membership.salesTarget = Math.max(0, val);
     }
 
     await membership.save();

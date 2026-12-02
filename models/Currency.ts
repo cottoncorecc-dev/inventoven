@@ -17,7 +17,7 @@ const CurrencySchema = new Schema<ICurrency>(
   {
     code: {
       type: String,
-      enum: ["PKR", "USD", "GBP", "SAR", "AED"],
+      enum: ["PKR", "USD", "EUR", "GBP", "AED", "SAR"],
       required: true,
       unique: true,
       uppercase: true,

@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
@@ -12,9 +13,18 @@ import { InventoryBatch } from "@/models/InventoryBatch";
 import { OrderVerification } from "@/models/OrderVerification";
 import { SalesOrder } from "@/models/SalesOrder";
 
+const objectIdString = z
+  .string()
+  .trim()
+  .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid ID format.");
+
 const createOrderSchema = z.object({
-  customerId: z.string().trim().min(12),
-  salesmanId: z.string().trim().optional(),
+  customerId: objectIdString,
+  salesmanId: z
+    .string()
+    .trim()
+    .optional()
+    .refine((v) => !v || mongoose.Types.ObjectId.isValid(v), "Invalid salesman ID."),
   salesmanName: z.string().trim().optional(),
   source: z.enum(["order", "pos"]).default("order"),
   orderDate: z.string().optional(),
@@ -30,13 +40,17 @@ const createOrderSchema = z.object({
   items: z
     .array(
       z.object({
-        productId: z.string().trim().min(12),
+        productId: objectIdString,
         quantity: z.coerce.number().positive(),
         unitPrice: z.coerce.number().min(0).optional(),
         discountPercent: z.coerce.number().min(0).max(100).default(0),
         taxAmount: z.coerce.number().min(0).default(0),
         fifoOverride: z.boolean().optional(),
-        overrideBatchId: z.string().trim().optional(),
+        overrideBatchId: z
+          .string()
+          .trim()
+          .optional()
+          .refine((v) => !v || mongoose.Types.ObjectId.isValid(v), "Invalid batch ID."),
         overrideReason: z.string().trim().max(300).optional(),
       })
     )
@@ -56,6 +70,9 @@ export async function GET(req: NextRequest) {
   const includeBatches = req.nextUrl.searchParams.get("includeBatches") === "true";
 
   if (orderId) {
+    if (!mongoose.Types.ObjectId.isValid(orderId)) {
+      return NextResponse.json({ error: "Invalid order ID." }, { status: 400 });
+    }
     const order = await SalesOrder.findOne({ _id: orderId, businessId: bId })
       .populate("customerId", "shopName ownerName phone whatsappNumber area currentBalance creditLimit")
       .lean();
@@ -89,6 +106,9 @@ export async function GET(req: NextRequest) {
   if (ctx.membership.role === "salesman") {
     filter.salesmanId = ctx.user._id;
   } else if (salesmanId) {
+    if (!mongoose.Types.ObjectId.isValid(salesmanId)) {
+      return NextResponse.json({ error: "Invalid salesman ID." }, { status: 400 });
+    }
     filter.salesmanId = salesmanId;
   }
   if (status && status !== "all") filter.status = status;
@@ -261,11 +281,11 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const orderId = String(body.orderId || "");
-    const action = String(body.action || "");
-    if (!orderId || !action) {
+    const orderId = String(body.orderId || "").trim();
+    const action = String(body.action || "").trim();
+    if (!orderId || !action || !mongoose.Types.ObjectId.isValid(orderId)) {
       return NextResponse.json(
-        { error: "orderId and action are required." },
+        { error: "Valid orderId and action are required." },
         { status: 400 }
       );
     }
@@ -278,6 +298,15 @@ export async function PATCH(req: NextRequest) {
     if (action === "generate_verification") {
       if (!hasApiPermission(ctx, "sales.create")) {
         return NextResponse.json({ error: "Permission denied." }, { status: 403 });
+      }
+      if (
+        ctx.membership.role === "salesman" &&
+        String(order.salesmanId || "") !== String(ctx.user._id)
+      ) {
+        return NextResponse.json(
+          { error: "Access restricted to your own orders." },
+          { status: 403 }
+        );
       }
       const res = await generateOrderVerificationLink({
         businessId: bId,
@@ -359,11 +388,26 @@ export async function PATCH(req: NextRequest) {
           { status: 409 }
         );
       }
+      const initialPaidAmount = Number(body.initialPaidAmount ?? 0);
+      if (!Number.isFinite(initialPaidAmount) || initialPaidAmount < 0) {
+        return NextResponse.json(
+          { error: "Initial paid amount must be a non-negative number." },
+          { status: 400 }
+        );
+      }
+      const allowedMethods = ["cash", "bank_transfer", "card", "other"] as const;
+      const rawMethod = String(body.paymentMethod ?? "cash");
+      const paymentMethod = allowedMethods.includes(
+        rawMethod as (typeof allowedMethods)[number]
+      )
+        ? (rawMethod as (typeof allowedMethods)[number])
+        : "cash";
+
       const invoice = await fulfillAndInvoiceSalesOrder({
         businessId: bId,
         salesOrderId: String(order._id),
-        initialPaidAmount: Number(body.initialPaidAmount ?? 0),
-        paymentMethod: body.paymentMethod ?? "cash",
+        initialPaidAmount,
+        paymentMethod,
         actorUserId: ctx.user._id,
         actorName: ctx.user.fullName,
         actorEmail: ctx.user.email,

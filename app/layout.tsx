@@ -1,31 +1,30 @@
 import type { Metadata } from "next";
-import { DM_Sans, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { JetBrains_Mono, Poppins } from "next/font/google";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-plus-jakarta",
-  display: "swap",
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-dm-sans",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-poppins",
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
+const rawAppUrl = process.env.APP_URL?.trim();
+const safeMetadataBaseUrl =
+  rawAppUrl && rawAppUrl !== "MY_APP_URL" && /^https?:\/\//.test(rawAppUrl)
+    ? rawAppUrl
+    : "http://localhost:3000";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_URL?.trim() || "http://localhost:3000"),
+  metadataBase: new URL(safeMetadataBaseUrl),
   title: {
     default: "INVENTOVEN | Wholesale Inventory & Sales Management SaaS",
     template: "%s | INVENTOVEN",
@@ -54,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
+      className={`${poppins.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-[#F4F6F9] font-sans text-[#0F172A] antialiased selection:bg-[#1D4ED8]/15 selection:text-[#0F294A]">
         <ToastProvider>{children}</ToastProvider>

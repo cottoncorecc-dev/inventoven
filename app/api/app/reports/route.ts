@@ -18,10 +18,14 @@ function parseDateBounds(req: NextRequest) {
   const fromParam = req.nextUrl.searchParams.get("from");
   const toParam = req.nextUrl.searchParams.get("to");
   const now = new Date();
-  const from = fromParam
-    ? new Date(fromParam)
-    : new Date(now.getFullYear(), now.getMonth(), 1);
-  const to = toParam ? new Date(toParam) : new Date(now);
+  const parsedFrom = fromParam ? new Date(fromParam) : null;
+  const parsedTo = toParam ? new Date(toParam) : null;
+  const from =
+    parsedFrom && !Number.isNaN(parsedFrom.getTime())
+      ? parsedFrom
+      : new Date(now.getFullYear(), now.getMonth(), 1);
+  const to =
+    parsedTo && !Number.isNaN(parsedTo.getTime()) ? parsedTo : new Date(now);
   from.setHours(0, 0, 0, 0);
   to.setHours(23, 59, 59, 999);
   return { from, to };

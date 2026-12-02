@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { FiShield, FiUserPlus } from "react-icons/fi";
+import { FiSearch, FiShield, FiUserPlus } from "react-icons/fi";
 import {
   ModuleHeader,
   QuickLinkBar,
+  SkeletonTableRows,
   StatusBadge,
 } from "@/components/business/modules/ui-helpers";
 import { PasswordInput } from "@/components/ui/PasswordInput";
@@ -215,49 +216,55 @@ export default function UsersActivityWorkspace({
 
       {mode === "users" && (
         <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Member</th>
-                <th className="px-4 py-3 font-semibold">Role</th>
-                <th className="px-4 py-3 font-semibold text-right">Max Disc</th>
-                <th className="px-4 py-3 font-semibold">Last Active</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {memberships.map((m) => (
-                <tr key={m.id}>
-                  <td className="px-4 py-3">
-                    <p className="font-semibold text-slate-900">{m.fullName}</p>
-                    <p className="text-[11px] text-slate-500">{m.email}</p>
-                  </td>
-                  <td className="px-4 py-3 uppercase font-semibold">{m.role}</td>
-                  <td className="px-4 py-3 text-right font-mono">{m.maxDiscountPercent}%</td>
-                  <td className="px-4 py-3 text-slate-500">
-                    {formatDateShort(m.lastLoginAt)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge status={m.status} />
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    {m.role !== "owner" ? (
-                      <button
-                        type="button"
-                        onClick={() => void toggleStatus(m)}
-                        className="rounded border px-2.5 py-1 text-[11px] font-semibold"
-                      >
-                        {m.status === "active" ? "Deactivate" : "Activate"}
-                      </button>
-                    ) : (
-                      <span className="text-slate-400">Owner</span>
-                    )}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Member</th>
+                  <th className="px-4 py-3 font-semibold">Role</th>
+                  <th className="px-4 py-3 font-semibold text-right">Max Disc</th>
+                  <th className="px-4 py-3 font-semibold">Last Active</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 font-semibold text-right">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {loading ? (
+                  <SkeletonTableRows columns={6} rows={4} />
+                ) : (
+                  memberships.map((m) => (
+                    <tr key={m.id}>
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-slate-900">{m.fullName}</p>
+                        <p className="text-[11px] text-slate-500">{m.email}</p>
+                      </td>
+                      <td className="px-4 py-3 uppercase font-semibold">{m.role}</td>
+                      <td className="px-4 py-3 text-right font-mono">{m.maxDiscountPercent}%</td>
+                      <td className="px-4 py-3 text-slate-500">
+                        {formatDateShort(m.lastLoginAt)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusBadge status={m.status} />
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {m.role !== "owner" ? (
+                          <button
+                            type="button"
+                            onClick={() => void toggleStatus(m)}
+                            className="rounded border px-2.5 py-1 text-[11px] font-semibold"
+                          >
+                            {m.status === "active" ? "Deactivate" : "Activate"}
+                          </button>
+                        ) : (
+                          <span className="text-slate-400">Owner</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -324,7 +331,8 @@ export default function UsersActivityWorkspace({
           <PasswordInput
             id="user-initial-password"
             name="password"
-            label="Initial Password (min 8 chars)"
+            label="Initial Password"
+            helperText="At least 8 characters required."
             required
             value={password}
             onChange={setPassword}
@@ -446,54 +454,76 @@ export default function UsersActivityWorkspace({
 
       {isLogs && (
         <div className="space-y-3">
-          <input
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Filter logs by user, reference, or action..."
-            className="w-full max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[220px] max-w-sm">
+              <FiSearch
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Filter logs by user, reference, or action..."
+                aria-label="Filter audit logs by user, reference, or action"
+                className="w-full h-10 rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
+              />
+            </div>
+            {q ? (
+              <button
+                type="button"
+                onClick={() => setQ("")}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Reset
+              </button>
+            ) : null}
+          </div>
           <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Timestamp</th>
-                  <th className="px-4 py-3 font-semibold">Actor</th>
-                  <th className="px-4 py-3 font-semibold">Action / Event</th>
-                  <th className="px-4 py-3 font-semibold">Details / Reference</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {loading ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b text-slate-600 uppercase">
                   <tr>
-                    <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
-                      Loading audit logs...
-                    </td>
+                    <th className="px-4 py-3 font-semibold">Timestamp</th>
+                    <th className="px-4 py-3 font-semibold">Actor</th>
+                    <th className="px-4 py-3 font-semibold">Action / Event</th>
+                    <th className="px-4 py-3 font-semibold">Details / Reference</th>
                   </tr>
-                ) : (
-                  logs.map((l, idx) => (
-                    <tr key={String(l.id ?? idx)}>
-                      <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
-                        {formatDateTime(String(l.timestamp))}
-                      </td>
-                      <td className="px-4 py-3 font-medium">
-                        {String(l.actorEmail ?? l.actor ?? "System")}
-                      </td>
-                      <td className="px-4 py-3 font-mono font-semibold text-[#0F294A]">
-                        {String(l.action ?? "")}
-                      </td>
-                      <td className="px-4 py-3 text-slate-600">
-                        {mode === "logs-transactions"
-                          ? `${String(l.category)} · ${String(l.reference)} · ${String(
-                              l.amountOrQty
-                            )} — ${String(l.description)}`
-                          : `${String(l.resourceType)} (${String(l.resourceId)})`}
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {loading ? (
+                    <SkeletonTableRows columns={4} rows={5} />
+                  ) : logs.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="px-4 py-8 text-center text-slate-500">
+                        No audit logs found.
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : (
+                    logs.map((l, idx) => (
+                      <tr key={String(l.id ?? idx)}>
+                        <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
+                          {formatDateTime(String(l.timestamp))}
+                        </td>
+                        <td className="px-4 py-3 font-medium">
+                          {String(l.actorEmail ?? l.actor ?? "System")}
+                        </td>
+                        <td className="px-4 py-3 font-mono font-semibold text-[#0F294A]">
+                          {String(l.action ?? "")}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600">
+                          {mode === "logs-transactions"
+                            ? `${String(l.category)} · ${String(l.reference)} · ${String(
+                                l.amountOrQty
+                              )} — ${String(l.description)}`
+                            : `${String(l.resourceType)} (${String(l.resourceId)})`}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

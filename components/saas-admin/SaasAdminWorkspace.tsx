@@ -11,8 +11,10 @@ import {
   FiSearch,
   FiShield,
 } from "react-icons/fi";
+import Link from "next/link";
 import { ManualPaymentActions } from "@/components/saas-admin/ManualPaymentActions";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { useToast } from "@/components/ui/ToastProvider";
 import { downloadCsvInBrowser } from "@/lib/utils/csv";
 import { formatDateShort, formatDateTime } from "@/lib/utils/format";
@@ -23,6 +25,10 @@ export interface InitialPaymentRow {
   reference: string;
   businessName: string;
   provider: string;
+  billingType?: string;
+  manualChannel?: string;
+  senderName?: string;
+  paymentDate?: string;
   paymentCurrency: string;
   paymentAmount: number;
   planName: string;
@@ -58,8 +64,10 @@ interface PlanRow {
   _id?: string;
   code: string;
   name: string;
-  billingType: "monthly" | "lifetime";
+  billingType: "monthly" | "yearly" | "lifetime";
   basePrice: number;
+  discountPercent?: number;
+  discountLabel?: string;
   description: string;
   features: string[];
   limits?: {
@@ -77,7 +85,7 @@ interface PlanRow {
 }
 
 interface CurrencyRow {
-  code: "PKR" | "USD" | "GBP" | "SAR" | "AED";
+  code: "PKR" | "USD" | "EUR" | "GBP" | "SAR" | "AED";
   name: string;
   symbol: string;
   exchangeRateFromPKR: number;
@@ -157,8 +165,10 @@ export function SaasAdminWorkspace({
   const [planForm, setPlanForm] = useState({
     code: "",
     name: "",
-    billingType: "lifetime" as "monthly" | "lifetime",
-    basePrice: "40000",
+    billingType: "lifetime" as "monthly" | "yearly" | "lifetime",
+    basePrice: "70000",
+    discountPercent: "0",
+    discountLabel: "",
     description: "",
     featuresText: "",
     usersLabel: "Up to 5 users",
@@ -170,6 +180,8 @@ export function SaasAdminWorkspace({
     sortOrder: "1",
     isActive: true,
   });
+  const [paymentProviderFilter, setPaymentProviderFilter] = useState("all");
+  const [paymentStatusFilter, setPaymentStatusFilter] = useState("all");
 
   const [currencies, setCurrencies] = useState<CurrencyRow[]>([]);
   const [rateEdits, setRateEdits] = useState<
@@ -239,6 +251,20 @@ export function SaasAdminWorkspace({
       title: string;
       message: string;
       type: string;
+      createdAt: string;
+    }[]
+  >([]);
+  const [emailLogs, setEmailLogs] = useState<
+    {
+      id: string;
+      recipientEmail: string;
+      eventType: string;
+      subject: string;
+      planName: string;
+      businessName: string;
+      amountLabel: string;
+      deliveryStatus: string;
+      errorMessage: string;
       createdAt: string;
     }[]
   >([]);
@@ -336,6 +362,7 @@ export function SaasAdminWorkspace({
           setSettingsMap(j.settings || {});
           if (j.integrations) setIntegrations(j.integrations);
           setNotifications(j.notifications || []);
+          setEmailLogs(j.emailLogs || []);
         }
       } else if (section === "reports") {
         const qs = new URLSearchParams();
@@ -419,6 +446,8 @@ export function SaasAdminWorkspace({
       name: p.name,
       billingType: p.billingType,
       basePrice: String(p.basePrice),
+      discountPercent: String(p.discountPercent ?? 0),
+      discountLabel: p.discountLabel ?? "",
       description: p.description,
       featuresText: (p.features || []).join("\n"),
       usersLabel: p.limits?.users || "Up to 5 users",
@@ -453,6 +482,8 @@ export function SaasAdminWorkspace({
           name: planForm.name,
           billingType: planForm.billingType,
           basePrice: Number(planForm.basePrice),
+          discountPercent: Number(planForm.discountPercent || 0),
+          discountLabel: planForm.discountLabel.trim(),
           description: planForm.description,
           features: planForm.featuresText
             .split("\n")
@@ -697,16 +728,24 @@ export function SaasAdminWorkspace({
   }, [businesses, slug, search]);
 
   const filteredPayments = useMemo(() => {
-    if (!search.trim()) return initialPayments;
+    let list = initialPayments;
+    if (paymentProviderFilter !== "all") {
+      list = list.filter((p) => p.provider === paymentProviderFilter);
+    }
+    if (paymentStatusFilter !== "all") {
+      list = list.filter((p) => p.paymentStatus === paymentStatusFilter);
+    }
+    if (!search.trim()) return list;
     const q = search.toLowerCase();
-    return initialPayments.filter(
+    return list.filter(
       (p) =>
         p.reference.toLowerCase().includes(q) ||
         p.businessName.toLowerCase().includes(q) ||
         p.planName.toLowerCase().includes(q) ||
-        p.provider.toLowerCase().includes(q)
+        p.provider.toLowerCase().includes(q) ||
+        (p.senderName || "").toLowerCase().includes(q)
     );
-  }, [initialPayments, search]);
+  }, [initialPayments, search, paymentProviderFilter, paymentStatusFilter]);
 
   const filteredTrials = useMemo(() => {
     let list = trials;
@@ -846,18 +885,30 @@ export function SaasAdminWorkspace({
 
           <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5">
-              <div className="relative w-full sm:max-w-xs">
-                <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search business, owner, or plan..."
-                  className="w-full rounded-lg border border-slate-300 py-1.5 pl-9 pr-3 text-xs"
-                />
+              <div className="flex flex-wrap items-center gap-2 flex-1">
+                <div className="relative w-full sm:max-w-xs">
+                  <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
+                  <input
+                    type="search"
+                    aria-label="Search business, owner, or plan"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search business, owner, or plan..."
+                    className="h-9 w-full rounded-lg border border-slate-300 pl-9 pr-3 text-xs focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+                {search ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Reset
+                  </button>
+                ) : null}
               </div>
               <span className="font-mono text-xs text-slate-500">
-                {filteredBusinesses.length} record(s)
+                Showing {filteredBusinesses.length} of {businesses.length} record(s)
               </span>
             </div>
             <div className="overflow-x-auto">
@@ -1032,13 +1083,14 @@ export function SaasAdminWorkspace({
                     onChange={(e) =>
                       setPlanForm({
                         ...planForm,
-                        billingType: e.target.value as "monthly" | "lifetime",
+                        billingType: e.target.value as "monthly" | "yearly" | "lifetime",
                       })
                     }
                     className="w-full rounded-lg border px-3 py-2 bg-white"
                   >
-                    <option value="lifetime">Lifetime (One-time)</option>
                     <option value="monthly">Monthly Subscription</option>
+                    <option value="yearly">Yearly Subscription</option>
+                    <option value="lifetime">Lifetime (One-time)</option>
                   </select>
                 </div>
                 <div>
@@ -1050,6 +1102,30 @@ export function SaasAdminWorkspace({
                     value={planForm.basePrice}
                     onChange={(e) => setPlanForm({ ...planForm, basePrice: e.target.value })}
                     className="w-full rounded-lg border px-3 py-2 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Discount Percent (%)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="90"
+                    value={planForm.discountPercent}
+                    onChange={(e) => setPlanForm({ ...planForm, discountPercent: e.target.value })}
+                    className="w-full rounded-lg border px-3 py-2 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Discount Badge Label
+                  </label>
+                  <input
+                    value={planForm.discountLabel}
+                    onChange={(e) => setPlanForm({ ...planForm, discountLabel: e.target.value })}
+                    placeholder="Save PKR 6,000 annually"
+                    className="w-full rounded-lg border px-3 py-2"
                   />
                 </div>
                 <div>
@@ -1165,7 +1241,10 @@ export function SaasAdminWorkspace({
                       <tr key={p.code} className="hover:bg-slate-50">
                         <td className="px-4 py-3">
                           <p className="font-semibold text-slate-900">{p.name}</p>
-                          <p className="font-mono text-[11px] text-slate-500">{p.code}</p>
+                          <p className="font-mono text-[11px] text-slate-500">
+                            {p.code}
+                            {p.discountLabel ? ` · ${p.discountLabel}` : ""}
+                          </p>
                         </td>
                         <td className="px-4 py-3 capitalize">{p.billingType}</td>
                         <td className="px-4 py-3 font-mono font-semibold text-[#0F294A]">
@@ -1199,27 +1278,82 @@ export function SaasAdminWorkspace({
       {section === "payments" && (
         <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5">
-            <div className="relative w-full sm:max-w-xs">
-              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Filter reference, business, or plan..."
-                className="w-full rounded-lg border border-slate-300 py-1.5 pl-9 pr-3 text-xs"
-              />
+            <div className="flex flex-wrap items-center gap-2 flex-1">
+              <div className="relative w-full sm:max-w-xs">
+                <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
+                <input
+                  type="search"
+                  aria-label="Filter payments"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Filter reference, business, sender, or plan..."
+                  className="h-9 w-full rounded-lg border border-slate-300 pl-9 pr-3 text-xs focus:border-[#1D4ED8] focus:outline-none"
+                />
+              </div>
+              <select
+                value={paymentProviderFilter}
+                onChange={(e) => setPaymentProviderFilter(e.target.value)}
+                aria-label="Filter by provider"
+                className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs"
+              >
+                <option value="all">All Providers</option>
+                <option value="stripe">Stripe</option>
+                <option value="gopayfast">GoPayFast</option>
+                <option value="manual_bank_transfer">Manual Bank / Wallet</option>
+              </select>
+              <select
+                value={paymentStatusFilter}
+                onChange={(e) => setPaymentStatusFilter(e.target.value)}
+                aria-label="Filter by payment status"
+                className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs"
+              >
+                <option value="all">All Statuses</option>
+                <option value="pending_approval">Pending Approval</option>
+                <option value="paid">Paid</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="failed">Failed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              {(search || paymentProviderFilter !== "all" || paymentStatusFilter !== "all") ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setPaymentProviderFilter("all");
+                    setPaymentStatusFilter("all");
+                  }}
+                  className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Reset Filters
+                </button>
+              ) : null}
             </div>
             <button
               type="button"
               onClick={() =>
                 downloadCsvInBrowser(
                   "inventoven-saas-payments.csv",
-                  ["Reference", "Business", "Plan", "Provider", "Currency", "Amount", "Status"],
+                  [
+                    "Reference",
+                    "Business",
+                    "Plan",
+                    "Provider",
+                    "Channel",
+                    "Sender",
+                    "Payment Date",
+                    "Currency",
+                    "Amount",
+                    "Status",
+                  ],
                   filteredPayments.map((p) => [
                     p.reference,
                     p.businessName,
                     p.planName,
                     p.provider,
+                    p.manualChannel || "",
+                    p.senderName || "",
+                    p.paymentDate || "",
                     p.paymentCurrency,
                     p.paymentAmount,
                     p.paymentStatus,
@@ -1238,7 +1372,7 @@ export function SaasAdminWorkspace({
                 <tr>
                   <th className="px-4 py-3">Reference</th>
                   <th className="px-4 py-3">Business / Plan</th>
-                  <th className="px-4 py-3">Provider</th>
+                  <th className="px-4 py-3">Provider &amp; Channel</th>
                   <th className="px-4 py-3 text-right">Amount</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Review</th>
@@ -1247,12 +1381,31 @@ export function SaasAdminWorkspace({
               <tbody className="divide-y divide-slate-200">
                 {filteredPayments.map((p) => (
                   <tr key={p.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-mono font-semibold">{p.reference}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-mono font-semibold">{p.reference}</p>
+                      <p className="text-[11px] text-slate-500">
+                        {p.paymentDate ? `Paid: ${p.paymentDate}` : p.createdAt}
+                      </p>
+                    </td>
                     <td className="px-4 py-3">
                       <p className="font-semibold text-slate-900">{p.businessName}</p>
-                      <p className="text-[11px] text-slate-500">{p.planName}</p>
+                      <p className="text-[11px] text-slate-500">
+                        {p.planName}
+                        {p.billingType ? ` (${p.billingType})` : ""}
+                      </p>
                     </td>
-                    <td className="px-4 py-3">{p.provider}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-slate-800">
+                        {p.provider === "manual_bank_transfer"
+                          ? p.manualChannel === "wallet"
+                            ? "Mobile Wallet"
+                            : "Bank Transfer"
+                          : p.provider}
+                      </p>
+                      {p.senderName ? (
+                        <p className="text-[11px] text-slate-500">Sender: {p.senderName}</p>
+                      ) : null}
+                    </td>
                     <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums">
                       {p.paymentCurrency} {p.paymentAmount.toLocaleString()}
                     </td>
@@ -1723,42 +1876,120 @@ export function SaasAdminWorkspace({
               </button>
             </form>
           ) : (
-            <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-              <div className="border-b px-5 py-4">
-                <h2 className="font-display text-base font-bold text-[#0F294A]">
-                  Platform Notification Log
-                </h2>
+            <div className="space-y-6">
+              <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                <div className="border-b px-5 py-4">
+                  <h2 className="font-display text-base font-bold text-[#0F294A]">
+                    Platform Notification Log
+                  </h2>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 uppercase text-slate-600 font-semibold">
+                      <tr>
+                        <th className="px-4 py-3">Business</th>
+                        <th className="px-4 py-3">Title &amp; Message</th>
+                        <th className="px-4 py-3">Timestamp</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {notifications.map((n) => (
+                        <tr key={n.id}>
+                          <td className="px-4 py-3 font-semibold">{n.businessName}</td>
+                          <td className="px-4 py-3">
+                            <p className="font-semibold text-slate-900">{n.title}</p>
+                            <p className="text-[11px] text-slate-600">{n.message}</p>
+                          </td>
+                          <td className="px-4 py-3 text-slate-500">
+                            {formatDateTime(n.createdAt)}
+                          </td>
+                        </tr>
+                      ))}
+                      {notifications.length === 0 ? (
+                        <tr>
+                          <td colSpan={3} className="px-4 py-8 text-center text-slate-500">
+                            No notifications generated yet.
+                          </td>
+                        </tr>
+                      ) : null}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 uppercase text-slate-600 font-semibold">
-                  <tr>
-                    <th className="px-4 py-3">Business</th>
-                    <th className="px-4 py-3">Title &amp; Message</th>
-                    <th className="px-4 py-3">Timestamp</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {notifications.map((n) => (
-                    <tr key={n.id}>
-                      <td className="px-4 py-3 font-semibold">{n.businessName}</td>
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-slate-900">{n.title}</p>
-                        <p className="text-[11px] text-slate-600">{n.message}</p>
-                      </td>
-                      <td className="px-4 py-3 text-slate-500">
-                        {formatDateTime(n.createdAt)}
-                      </td>
-                    </tr>
-                  ))}
-                  {notifications.length === 0 ? (
-                    <tr>
-                      <td colSpan={3} className="px-4 py-8 text-center text-slate-500">
-                        No notifications generated yet.
-                      </td>
-                    </tr>
-                  ) : null}
-                </tbody>
-              </table>
+
+              <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                <div className="flex items-center justify-between border-b px-5 py-4">
+                  <div>
+                    <h2 className="font-display text-base font-bold text-[#0F294A]">
+                      Transactional Email Audit Log (EmailLog)
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Recent OTPs, welcome emails, order confirmations, payment reviews, and trial reminders.
+                    </p>
+                  </div>
+                  <Link
+                    href="/saas-admin/settings/email"
+                    className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                  >
+                    Configure SMTP Settings
+                  </Link>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 uppercase text-slate-600 font-semibold">
+                      <tr>
+                        <th className="px-4 py-3">Recipient</th>
+                        <th className="px-4 py-3">Event / Subject</th>
+                        <th className="px-4 py-3">Context</th>
+                        <th className="px-4 py-3">Delivery</th>
+                        <th className="px-4 py-3">Sent At</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {emailLogs.map((e) => (
+                        <tr key={e.id} className="hover:bg-slate-50">
+                          <td className="px-4 py-3 font-medium text-slate-900">
+                            {e.recipientEmail}
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="font-semibold text-slate-800">{e.subject}</p>
+                            <p className="font-mono text-[11px] text-slate-500">{e.eventType}</p>
+                          </td>
+                          <td className="px-4 py-3 text-slate-600">
+                            {[e.businessName, e.planName, e.amountLabel].filter(Boolean).join(" · ") || "—"}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`inline-block rounded px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                e.deliveryStatus === "sent"
+                                  ? "bg-green-100 text-green-800"
+                                  : e.deliveryStatus === "failed"
+                                  ? "bg-red-100 text-red-800"
+                                  : "bg-slate-100 text-slate-700"
+                              }`}
+                            >
+                              {e.deliveryStatus}
+                            </span>
+                            {e.errorMessage ? (
+                              <p className="mt-1 text-[11px] text-red-700">{e.errorMessage}</p>
+                            ) : null}
+                          </td>
+                          <td className="px-4 py-3 text-slate-500">
+                            {formatDateTime(e.createdAt)}
+                          </td>
+                        </tr>
+                      ))}
+                      {emailLogs.length === 0 ? (
+                        <tr>
+                          <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                            No transactional emails dispatched yet.
+                          </td>
+                        </tr>
+                      ) : null}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -1847,39 +2078,42 @@ export function SaasAdminWorkspace({
                   <h2 className="font-display text-base font-bold text-[#0F294A] mb-4">
                     Revenue by Plan (PKR Equivalent)
                   </h2>
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 uppercase text-slate-600">
-                      <tr>
-                        <th className="px-3 py-2">Plan</th>
-                        <th className="px-3 py-2 text-right">Payments</th>
-                        <th className="px-3 py-2 text-right">Amount (PKR)</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200">
-                      {reportData.revenueByPlan.map((r) => (
-                        <tr key={r.planCode}>
-                          <td className="px-3 py-2.5 font-mono font-semibold">{r.planCode}</td>
-                          <td className="px-3 py-2.5 text-right font-mono">{r.count}</td>
-                          <td className="px-3 py-2.5 text-right font-mono font-bold">
-                            PKR {r.amountPKR.toLocaleString()}
-                          </td>
-                        </tr>
-                      ))}
-                      {reportData.revenueByPlan.length === 0 ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 uppercase text-slate-600">
                         <tr>
-                          <td colSpan={3} className="px-3 py-6 text-center text-slate-500">
-                            No verified revenue transactions recorded in this period.
-                          </td>
+                          <th className="px-3 py-2">Plan</th>
+                          <th className="px-3 py-2 text-right">Payments</th>
+                          <th className="px-3 py-2 text-right">Amount (PKR)</th>
                         </tr>
-                      ) : null}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {reportData.revenueByPlan.map((r) => (
+                          <tr key={r.planCode}>
+                            <td className="px-3 py-2.5 font-mono font-semibold">{r.planCode}</td>
+                            <td className="px-3 py-2.5 text-right font-mono">{r.count}</td>
+                            <td className="px-3 py-2.5 text-right font-mono font-bold">
+                              PKR {r.amountPKR.toLocaleString()}
+                            </td>
+                          </tr>
+                        ))}
+                        {reportData.revenueByPlan.length === 0 ? (
+                          <tr>
+                            <td colSpan={3} className="px-3 py-6 text-center text-slate-500">
+                              No verified revenue transactions recorded in this period.
+                            </td>
+                          </tr>
+                        ) : null}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
 
                 <div className="rounded-xl border border-slate-200 bg-white p-6">
                   <h2 className="font-display text-base font-bold text-[#0F294A] mb-4">
                     Payments by Provider
                   </h2>
+                  <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-slate-50 uppercase text-slate-600">
                       <tr>
@@ -1907,6 +2141,7 @@ export function SaasAdminWorkspace({
                       ) : null}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               </div>
             </>
@@ -1926,43 +2161,46 @@ export function SaasAdminWorkspace({
                 Add SaaS Administrator
               </h2>
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Full Name *</label>
+                <label htmlFor="saas-new-fullname" className="block font-semibold text-slate-700 mb-1">Full Name *</label>
                 <input
+                  id="saas-new-fullname"
                   required
                   value={newAdminForm.fullName}
                   onChange={(e) => setNewAdminForm({ ...newAdminForm, fullName: e.target.value })}
-                  className="w-full rounded-lg border px-3 py-2"
+                  className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Email *</label>
+                <label htmlFor="saas-new-email" className="block font-semibold text-slate-700 mb-1">Email *</label>
                 <input
+                  id="saas-new-email"
                   type="email"
                   required
                   value={newAdminForm.email}
                   onChange={(e) => setNewAdminForm({ ...newAdminForm, email: e.target.value })}
-                  className="w-full rounded-lg border px-3 py-2"
+                  className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
                 />
               </div>
+              <PasswordInput
+                id="saas-new-password"
+                name="password"
+                label="Password"
+                value={newAdminForm.password}
+                onChange={(val) => setNewAdminForm({ ...newAdminForm, password: val })}
+                placeholder="Minimum 8 characters"
+                helperText="At least 8 characters required."
+                autoComplete="new-password"
+                required
+              />
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Password *</label>
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  value={newAdminForm.password}
-                  onChange={(e) => setNewAdminForm({ ...newAdminForm, password: e.target.value })}
-                  className="w-full rounded-lg border px-3 py-2"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Admin Role</label>
+                <label htmlFor="saas-new-role" className="block font-semibold text-slate-700 mb-1">Admin Role</label>
                 <select
+                  id="saas-new-role"
                   value={newAdminForm.adminRoleId}
                   onChange={(e) =>
                     setNewAdminForm({ ...newAdminForm, adminRoleId: e.target.value })
                   }
-                  className="w-full rounded-lg border px-3 py-2 bg-white"
+                  className="h-10 w-full rounded-lg border border-slate-300 px-3 bg-white text-sm"
                 >
                   <option value="">Default (Support Admin)</option>
                   {adminRoles.map((r) => (
@@ -1975,14 +2213,15 @@ export function SaasAdminWorkspace({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] px-5 py-2 font-semibold text-white"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#0F294A] px-5 font-semibold text-white hover:bg-[#1E3A5F] disabled:opacity-60"
               >
-                <FiPlus className="h-3.5 w-3.5" />
+                <FiPlus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Create SaaS Admin</span>
               </button>
             </form>
           ) : slug === "admins/roles" ? (
             <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 uppercase text-slate-600 font-semibold">
                   <tr>
@@ -2003,9 +2242,11 @@ export function SaasAdminWorkspace({
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           ) : slug === "admins/activity-logs" ? (
             <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 uppercase text-slate-600 font-semibold">
                   <tr>
@@ -2028,9 +2269,11 @@ export function SaasAdminWorkspace({
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           ) : (
             <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 uppercase text-slate-600 font-semibold">
                   <tr>
@@ -2061,6 +2304,7 @@ export function SaasAdminWorkspace({
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
         </div>
@@ -2172,14 +2416,24 @@ export function SaasAdminWorkspace({
                         )}
                       </div>
                     ))}
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] px-5 py-2 font-semibold text-white"
-                  >
-                    <FiSave className="h-3.5 w-3.5" />
-                    <span>Save Settings</span>
-                  </button>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] px-5 py-2 font-semibold text-white"
+                    >
+                      <FiSave className="h-3.5 w-3.5" />
+                      <span>Save Settings</span>
+                    </button>
+                    {settingKey === "email_settings" ? (
+                      <Link
+                        href="/saas-admin/notifications/payments"
+                        className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                      >
+                        View Email Delivery Audit Log ({emailLogs.length})
+                      </Link>
+                    ) : null}
+                  </div>
                 </form>
               );
             })()

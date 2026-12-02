@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { requireApiSaasAdmin } from "@/lib/auth/guards";
 import { Payment } from "@/models/Payment";
@@ -26,6 +27,9 @@ export async function GET(
 
   try {
     const { id } = await context.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Invalid payment ID." }, { status: 400 });
+    }
     const payment = await Payment.findById(id).lean();
     if (!payment || !payment.receiptFilePath) {
       return NextResponse.json({ error: "Receipt not found." }, { status: 404 });
@@ -53,13 +57,15 @@ export async function GET(
     const contentType =
       upstream.headers.get("content-type") || "application/octet-stream";
 
+    const safeFileName = (payment.receiptOriginalName || "receipt")
+      .replace(/[\r\n"\\]/g, "")
+      .trim() || "receipt";
+
     return new NextResponse(Buffer.from(arrayBuffer), {
       status: 200,
       headers: {
         "Content-Type": contentType,
-        "Content-Disposition": `inline; filename="${
-          (payment.receiptOriginalName || "receipt").replace(/"/g, "")
-        }"`,
+        "Content-Disposition": `inline; filename="${safeFileName}"`,
         "Cache-Control": "private, no-store",
       },
     });

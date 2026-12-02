@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
@@ -37,6 +38,9 @@ export async function GET(req: NextRequest) {
 
   const downloadId = req.nextUrl.searchParams.get("downloadId")?.trim();
   if (downloadId) {
+    if (!mongoose.Types.ObjectId.isValid(downloadId)) {
+      return NextResponse.json({ error: "Invalid backup ID." }, { status: 400 });
+    }
     const rec = await BackupRecord.findOne({
       _id: downloadId,
       businessId: ctx.business._id,
@@ -94,7 +98,10 @@ export async function POST(req: NextRequest) {
           );
         }
       } else {
-        const backupId = String(body.backupId || "");
+        const backupId = String(body.backupId || "").trim();
+        if (!mongoose.Types.ObjectId.isValid(backupId)) {
+          return NextResponse.json({ error: "Invalid backup ID." }, { status: 400 });
+        }
         rec = await BackupRecord.findOne({ _id: backupId, businessId: bId });
         if (!rec) {
           return NextResponse.json({ error: "Backup snapshot not found." }, { status: 404 });
@@ -141,10 +148,25 @@ export async function POST(req: NextRequest) {
           if (!Array.isArray(docs)) return 0;
           let count = 0;
           for (const doc of docs) {
-            if (!doc._id) continue;
-            const clean = { ...doc, businessId: bId };
+            const rawId = doc._id ? String(doc._id) : "";
+            if (!rawId || !mongoose.Types.ObjectId.isValid(rawId)) continue;
+            const clean: Record<string, unknown> = {};
+            for (const [k, v] of Object.entries(doc)) {
+              if (
+                k.startsWith("$") ||
+                k === "__v" ||
+                k === "__proto__" ||
+                k === "constructor" ||
+                k === "prototype"
+              ) {
+                continue;
+              }
+              clean[k] = v;
+            }
+            clean._id = new mongoose.Types.ObjectId(rawId);
+            clean.businessId = bId;
             await model.updateOne(
-              { _id: doc._id, businessId: bId },
+              { _id: clean._id, businessId: bId },
               { $setOnInsert: clean },
               { upsert: true, ...(session ? { session } : {}) }
             );

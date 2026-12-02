@@ -1,8 +1,11 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiSaasAdmin } from "@/lib/auth/guards";
 import { verifyMutationOrigin } from "@/lib/auth/session";
+import { sendTransactionalEmail } from "@/lib/email/mailer";
 import { ActivityLog } from "@/models/ActivityLog";
+import { Business } from "@/models/Business";
 import { Notification } from "@/models/Notification";
 import { Payment } from "@/models/Payment";
 import { Plan } from "@/models/Plan";
@@ -28,6 +31,9 @@ export async function POST(
 
   try {
     const { id } = await context.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Invalid payment ID." }, { status: 400 });
+    }
     const body = await req.json();
     const parsed = reviewSchema.safeParse(body);
     if (!parsed.success) {
@@ -55,23 +61,36 @@ export async function POST(
     payment.reviewNotes = parsed.data.notes || undefined;
     await payment.save();
 
+    const biz = await Business.findById(payment.businessId).lean();
+    const plan = await Plan.findOne({ code: payment.planCode }).lean();
+    const billingType = plan?.billingType ?? payment.billingType ?? "monthly";
+
     if (parsed.data.decision === "approved" && payment.subscriptionId) {
-      const plan = await Plan.findOne({ code: payment.planCode }).lean();
       const subscription = await Subscription.findById(payment.subscriptionId);
       if (subscription) {
         const now = new Date();
         subscription.planId = plan?._id ?? subscription.planId;
         subscription.planCode = payment.planCode;
-        subscription.status =
-          plan?.billingType === "lifetime" ? "Lifetime" : "Active";
+        subscription.billingType = billingType;
+        subscription.provider = "manual_bank_transfer";
+        subscription.status = billingType === "lifetime" ? "Lifetime" : "Active";
+        subscription.cancelAtPeriodEnd = false;
+        subscription.autoRenew = false;
         subscription.currentPeriodStart = now;
-        if (plan?.billingType !== "lifetime") {
-          subscription.currentPeriodEnd = new Date(
-            now.getTime() + 30 * 24 * 60 * 60 * 1000
-          );
-        } else {
+        if (billingType === "lifetime") {
           subscription.currentPeriodEnd = undefined;
+        } else {
+          const days = billingType === "yearly" ? 365 : 30;
+          subscription.currentPeriodEnd = new Date(
+            now.getTime() + days * 24 * 60 * 60 * 1000
+          );
         }
+        await subscription.save();
+      }
+    } else if (parsed.data.decision === "rejected" && payment.subscriptionId) {
+      const subscription = await Subscription.findById(payment.subscriptionId);
+      if (subscription && subscription.status === "Pending Approval") {
+        subscription.status = biz?.trialUsed ? "Expired" : "Pending Payment";
         await subscription.save();
       }
     }
@@ -90,8 +109,47 @@ export async function POST(
           : `Your manual payment for ${payment.planName} was rejected.${
               parsed.data.notes ? ` Reason: ${parsed.data.notes}` : ""
             }`,
-      linkHref: "/app/settings",
+      linkHref: "/app/settings/subscription",
     }).catch(() => {});
+
+    if (biz) {
+      await sendTransactionalEmail({
+        to: biz.email,
+        eventType:
+          parsed.data.decision === "approved" ? "manual_approved" : "manual_rejected",
+        subject:
+          parsed.data.decision === "approved"
+            ? `Manual Payment Approved — ${payment.planName}`
+            : `Action Required: Manual Payment Rejected — ${payment.planName}`,
+        heading:
+          parsed.data.decision === "approved"
+            ? "Payment Approved & Subscription Activated"
+            : "Manual Payment Proof Rejected",
+        bodyLines:
+          parsed.data.decision === "approved"
+            ? [
+                `Your manual payment proof (${payment.manualReference || "Bank Transfer"}) has been verified and approved.`,
+                billingType === "lifetime"
+                  ? "Your Lifetime License is now active."
+                  : `Your ${billingType} subscription is now active.`,
+              ]
+            : [
+                `Your manual payment submission (${payment.manualReference || ""}) could not be verified.`,
+                parsed.data.notes
+                  ? `Reviewer note: ${parsed.data.notes}`
+                  : "Please review your transfer details and submit a clear receipt on checkout.",
+              ],
+        businessId: biz._id,
+        userId: payment.userId,
+        businessName: biz.name,
+        planName: payment.planName,
+        amountLabel: `${payment.paymentCurrency} ${payment.paymentAmount.toLocaleString()}`,
+        actionLabel:
+          parsed.data.decision === "approved" ? "Open Workspace" : "Submit New Payment",
+        actionUrl:
+          parsed.data.decision === "approved" ? "/app/dashboard" : "/checkout",
+      });
+    }
 
     await ActivityLog.create({
       scope: "saas_admin",
@@ -101,7 +159,7 @@ export async function POST(
       action: `payment.manual_${parsed.data.decision}`,
       resourceType: "Payment",
       resourceId: String(payment._id),
-      details: { notes: parsed.data.notes ?? "" },
+      details: { notes: parsed.data.notes ?? "", billingType },
     });
 
     return NextResponse.json({

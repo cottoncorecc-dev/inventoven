@@ -13,9 +13,10 @@ import { User } from "@/models/User";
 
 function getOAuthStateSecret(): Uint8Array {
   const raw =
-    process.env.AUTH_SECRET?.trim() ||
-    process.env.GOOGLE_CLIENT_SECRET?.trim() ||
-    "inventoven-oauth-ephemeral-state";
+    process.env.AUTH_SECRET?.trim() || process.env.GOOGLE_CLIENT_SECRET?.trim();
+  if (!raw) {
+    throw new Error("OAuth signing secret is not configured.");
+  }
   return new TextEncoder().encode(raw);
 }
 
@@ -55,7 +56,7 @@ function renderPopupResultHtml(payload: {
       (function () {
         var data = ${serialized};
         if (window.opener && !window.opener.closed) {
-          window.opener.postMessage(data, '*');
+          window.opener.postMessage(data, window.location.origin);
           window.close();
         } else {
           window.location.href = ${JSON.stringify(fallbackUrl)};

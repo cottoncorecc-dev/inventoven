@@ -1,3 +1,5 @@
+import mongoose from "mongoose";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiSaasAdmin } from "@/lib/auth/guards";
@@ -25,7 +27,10 @@ const patchWebsiteSchema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("update_inquiry"),
-    inquiryId: z.string().min(1),
+    inquiryId: z
+      .string()
+      .trim()
+      .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid inquiry ID."),
     status: z.enum(["new", "reviewed", "resolved"]),
   }),
 ]);
@@ -117,6 +122,9 @@ export async function PATCH(req: NextRequest) {
       resourceType: "SystemSetting",
       resourceId: key,
     });
+
+    revalidateTag("website-content", { expire: 0 });
+    revalidatePath("/", "layout");
 
     return NextResponse.json({
       message: `Public ${parsed.data.section} website content published.`,

@@ -7,41 +7,37 @@ export const SESSION_COOKIE_NAME = "inventoven_session";
 const STANDARD_EXPIRY = "1d";
 const REMEMBER_ME_EXPIRY = "30d";
 
-declare global {
-  var _authFallbackSecret: string | undefined;
-}
-
-function getSigningSecret(): Uint8Array {
+async function getSigningSecret(): Promise<Uint8Array> {
   const envSecret = process.env.AUTH_SECRET?.trim();
   if (envSecret && envSecret.length >= 16) {
     return new TextEncoder().encode(envSecret);
   }
-  if (!global._authFallbackSecret) {
-    const bytes = new Uint8Array(32);
-    globalThis.crypto.getRandomValues(bytes);
-    global._authFallbackSecret = Array.from(bytes, (b) =>
-      b.toString(16).padStart(2, "0")
-    ).join("");
-  }
-  return new TextEncoder().encode(global._authFallbackSecret);
+  const fallbackSeed = `inventoven:${envSecret || ""}:${process.env.MONGODB_URI || "dev-local"}:session-v1`;
+  const digest = await globalThis.crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(fallbackSeed)
+  );
+  return new Uint8Array(digest);
 }
 
 export async function signSessionToken(
   payload: Omit<SessionPayload, "iat" | "exp">,
   rememberMe = false
 ): Promise<string> {
+  const secret = await getSigningSecret();
   return new SignJWT({ ...payload, rememberMe })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(rememberMe ? REMEMBER_ME_EXPIRY : STANDARD_EXPIRY)
-    .sign(getSigningSecret());
+    .sign(secret);
 }
 
 export async function verifySessionToken(
   token: string
 ): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, getSigningSecret());
+    const secret = await getSigningSecret();
+    const { payload } = await jwtVerify(token, secret);
     if (
       typeof payload.userId !== "string" ||
       typeof payload.email !== "string" ||
@@ -58,8 +54,14 @@ export async function verifySessionToken(
 function isHttpsContext(req?: NextRequest): boolean {
   if (req) {
     const proto = req.headers.get("x-forwarded-proto");
-    if (proto === "https") return true;
+    if (proto) {
+      return proto.split(",")[0].trim().toLowerCase() === "https";
+    }
     if (req.nextUrl.protocol === "https:") return true;
+    const host = req.headers.get("host") || req.nextUrl.host || "";
+    if (host.startsWith("localhost") || host.startsWith("127.0.0.1")) {
+      return false;
+    }
   }
   const appUrl = process.env.APP_URL?.trim();
   if (appUrl && appUrl.startsWith("https://")) return true;

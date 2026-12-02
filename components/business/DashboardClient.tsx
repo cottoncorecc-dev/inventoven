@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   FiAlertTriangle,
+  FiArrowRight,
   FiBell,
   FiCreditCard,
   FiDollarSign,
@@ -14,7 +15,7 @@ import {
   FiTrendingUp,
   FiUsers,
 } from "react-icons/fi";
-import { formatMoney, StatusBadge } from "@/components/business/modules/ui-helpers";
+import { ErrorStateCard, formatMoney, StatusBadge } from "@/components/business/modules/ui-helpers";
 import { formatDateShort } from "@/lib/utils/format";
 
 interface DashboardData {
@@ -132,9 +133,11 @@ export default function DashboardClient() {
   const [to, setTo] = useState("");
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
+    setErrorMsg(null);
     try {
       const qs = new URLSearchParams({ range });
       if (range === "custom" && from && to) {
@@ -145,7 +148,11 @@ export default function DashboardClient() {
       if (res.ok) {
         const json = await res.json();
         setData(json);
+      } else {
+        setErrorMsg("Unable to load dashboard metrics. Please try again.");
       }
+    } catch {
+      setErrorMsg("Network error while refreshing dashboard metrics.");
     } finally {
       setLoading(false);
     }
@@ -237,11 +244,12 @@ export default function DashboardClient() {
     <div className="space-y-6">
       {/* Date Filter Bar */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div role="group" aria-label="Dashboard time range" className="flex flex-wrap items-center gap-1.5">
           {RANGE_OPTIONS.map((opt) => (
             <button
               key={opt.key}
               type="button"
+              aria-pressed={range === opt.key}
               onClick={() => setRange(opt.key)}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                 range === opt.key
@@ -257,31 +265,57 @@ export default function DashboardClient() {
         <div className="flex flex-wrap items-center gap-2">
           {range === "custom" ? (
             <>
+              <label htmlFor="dash-from" className="sr-only">
+                Start date
+              </label>
               <input
+                id="dash-from"
                 type="date"
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
-                className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                className="h-8.5 rounded-lg border border-slate-300 px-2.5 text-xs"
               />
               <span className="text-xs text-slate-500">to</span>
+              <label htmlFor="dash-to" className="sr-only">
+                End date
+              </label>
               <input
+                id="dash-to"
                 type="date"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
-                className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                className="h-8.5 rounded-lg border border-slate-300 px-2.5 text-xs"
               />
             </>
           ) : null}
           <button
             type="button"
             onClick={() => void loadDashboard()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            disabled={loading}
+            title="Refresh dashboard metrics"
+            className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
           >
-            <FiRefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <FiRefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
             Refresh
           </button>
         </div>
       </div>
+
+      {errorMsg ? (
+        <ErrorStateCard message={errorMsg} onRetry={() => void loadDashboard()} />
+      ) : null}
+
+      {loading && !data ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 animate-pulse">
+          {Array.from({ length: 8 }).map((_, idx) => (
+            <div key={idx} className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+              <div className="h-3.5 w-24 rounded bg-slate-200" />
+              <div className="h-6 w-32 rounded bg-slate-200" />
+              <div className="h-3 w-36 rounded bg-slate-100" />
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       {/* Live Notifications */}
       {data && data.notifications.length > 0 ? (
@@ -312,7 +346,7 @@ export default function DashboardClient() {
           return (
             <div
               key={card.label}
-              className="rounded-xl border border-slate-200 bg-white p-5"
+              className="rounded-xl border border-slate-200 bg-white p-5 hover:border-slate-300 transition-colors"
             >
               <div className="flex items-center justify-between">
                 <p className="text-xs font-medium text-slate-500">{card.label}</p>
@@ -339,9 +373,10 @@ export default function DashboardClient() {
             </div>
             <Link
               href="/app/reports/sales"
-              className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:text-[#0F294A] transition-colors"
             >
-              Full Report &rarr;
+              <span>Full Report</span>
+              <FiArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
           {!data || data.salesChart.length === 0 ? (
@@ -363,11 +398,11 @@ export default function DashboardClient() {
                         : bar.amount}
                     </span>
                     <div
-                      className="w-full max-w-[36px] rounded-t bg-[#1D4ED8]"
+                      className="w-full max-w-[36px] rounded-t-md bg-[#1D4ED8] hover:bg-blue-600 transition-colors"
                       style={{ height: `${pct}%` }}
                       title={`${bar.date}: ${formatMoney(bar.amount, cur)}`}
                     />
-                    <span className="text-[10px] text-slate-500">{bar.date.slice(5)}</span>
+                    <span className="text-[10px] text-slate-500 tabular-nums">{bar.date.slice(5)}</span>
                   </div>
                 );
               })}
@@ -385,9 +420,10 @@ export default function DashboardClient() {
             </div>
             <Link
               href="/app/reports/purchases"
-              className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:text-[#0F294A] transition-colors"
             >
-              Full Report &rarr;
+              <span>Full Report</span>
+              <FiArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
           {!data || data.purchaseChart.length === 0 ? (
@@ -525,8 +561,12 @@ export default function DashboardClient() {
         <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-display text-sm font-bold text-slate-900">Recent Sales Orders</h3>
-            <Link href="/app/sales/orders" className="text-xs font-semibold text-[#1D4ED8]">
-              All Orders &rarr;
+            <Link
+              href="/app/sales/orders"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:text-[#0F294A] transition-colors"
+            >
+              <span>All Orders</span>
+              <FiArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
           {!data || data.recentOrders.length === 0 ? (
@@ -534,21 +574,21 @@ export default function DashboardClient() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="text-slate-500 border-b border-slate-100">
+                <thead className="bg-slate-50/90 text-slate-600 border-b border-slate-200">
                   <tr>
-                    <th className="py-2">Order</th>
-                    <th className="py-2">Shop</th>
-                    <th className="py-2 text-right">Total</th>
-                    <th className="py-2 text-right">Status</th>
+                    <th className="px-2.5 py-2 font-semibold">Order</th>
+                    <th className="px-2.5 py-2 font-semibold">Shop</th>
+                    <th className="px-2.5 py-2 text-right font-semibold">Total</th>
+                    <th className="px-2.5 py-2 text-right font-semibold">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {data.recentOrders.map((o) => (
-                    <tr key={o.id}>
-                      <td className="py-2 font-mono font-semibold">{o.orderNumber}</td>
-                      <td className="py-2">{o.customerName}</td>
-                      <td className="py-2 text-right font-mono">{formatMoney(o.grandTotal, cur)}</td>
-                      <td className="py-2 text-right">
+                    <tr key={o.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="px-2.5 py-2.5 font-mono font-semibold tabular-nums">{o.orderNumber}</td>
+                      <td className="px-2.5 py-2.5">{o.customerName}</td>
+                      <td className="px-2.5 py-2.5 text-right font-mono tabular-nums">{formatMoney(o.grandTotal, cur)}</td>
+                      <td className="px-2.5 py-2.5 text-right">
                         <StatusBadge status={o.status} />
                       </td>
                     </tr>
@@ -562,8 +602,12 @@ export default function DashboardClient() {
         <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-display text-sm font-bold text-slate-900">Recent Purchases</h3>
-            <Link href="/app/purchases/history" className="text-xs font-semibold text-[#1D4ED8]">
-              Purchase History &rarr;
+            <Link
+              href="/app/purchases/history"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:text-[#0F294A] transition-colors"
+            >
+              <span>Purchase History</span>
+              <FiArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
           {!data || data.recentPurchases.length === 0 ? (
@@ -571,21 +615,21 @@ export default function DashboardClient() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="text-slate-500 border-b border-slate-100">
+                <thead className="bg-slate-50/90 text-slate-600 border-b border-slate-200">
                   <tr>
-                    <th className="py-2">Bill #</th>
-                    <th className="py-2">Supplier</th>
-                    <th className="py-2 text-right">Amount</th>
-                    <th className="py-2 text-right">Status</th>
+                    <th className="px-2.5 py-2 font-semibold">Bill #</th>
+                    <th className="px-2.5 py-2 font-semibold">Supplier</th>
+                    <th className="px-2.5 py-2 text-right font-semibold">Amount</th>
+                    <th className="px-2.5 py-2 text-right font-semibold">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {data.recentPurchases.map((p) => (
-                    <tr key={p.id}>
-                      <td className="py-2 font-mono font-semibold">{p.invoiceNumber}</td>
-                      <td className="py-2">{p.supplierName}</td>
-                      <td className="py-2 text-right font-mono">{formatMoney(p.totalAmount, cur)}</td>
-                      <td className="py-2 text-right">
+                    <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="px-2.5 py-2.5 font-mono font-semibold tabular-nums">{p.invoiceNumber}</td>
+                      <td className="px-2.5 py-2.5">{p.supplierName}</td>
+                      <td className="px-2.5 py-2.5 text-right font-mono tabular-nums">{formatMoney(p.totalAmount, cur)}</td>
+                      <td className="px-2.5 py-2.5 text-right">
                         <StatusBadge status={p.status} />
                       </td>
                     </tr>
@@ -681,8 +725,12 @@ export default function DashboardClient() {
           <h3 className="font-display text-sm font-bold text-slate-900">
             Recent Financial Transactions
           </h3>
-          <Link href="/app/accounts/transactions" className="text-xs font-semibold text-[#1D4ED8]">
-            Full Ledger &rarr;
+          <Link
+            href="/app/accounts/transactions"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:text-[#0F294A] transition-colors"
+          >
+            <span>Full Ledger</span>
+            <FiArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
         {!data || data.recentTransactions.length === 0 ? (
@@ -690,21 +738,21 @@ export default function DashboardClient() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="text-slate-500 border-b border-slate-100">
+              <thead className="bg-slate-50/90 text-slate-600 border-b border-slate-200">
                 <tr>
-                  <th className="py-2">Ref #</th>
-                  <th className="py-2">Description</th>
-                  <th className="py-2">Date</th>
-                  <th className="py-2 text-right">Amount</th>
+                  <th className="px-2.5 py-2 font-semibold">Ref #</th>
+                  <th className="px-2.5 py-2 font-semibold">Description</th>
+                  <th className="px-2.5 py-2 font-semibold">Date</th>
+                  <th className="px-2.5 py-2 text-right font-semibold">Amount</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {data.recentTransactions.map((tx) => (
-                  <tr key={tx.id}>
-                    <td className="py-2 font-mono font-semibold">{tx.transactionNumber}</td>
-                    <td className="py-2">{tx.description}</td>
-                    <td className="py-2 text-slate-500">{formatDateShort(tx.date)}</td>
-                    <td className="py-2 text-right font-mono font-semibold">
+                  <tr key={tx.id} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="px-2.5 py-2.5 font-mono font-semibold tabular-nums">{tx.transactionNumber}</td>
+                    <td className="px-2.5 py-2.5">{tx.description}</td>
+                    <td className="px-2.5 py-2.5 text-slate-500 tabular-nums">{formatDateShort(tx.date)}</td>
+                    <td className="px-2.5 py-2.5 text-right font-mono font-semibold tabular-nums">
                       {formatMoney(tx.amount, cur)}
                     </td>
                   </tr>

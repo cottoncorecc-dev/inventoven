@@ -278,105 +278,107 @@ export default function ReturnsWorkspace({
 
           {selectedInvoice ? (
             <div className="border rounded-lg overflow-hidden">
-              <table className="w-full text-left">
-                <thead className="bg-slate-50 border-b text-slate-600">
-                  <tr>
-                    <th className="p-2.5">Return</th>
-                    <th className="p-2.5">Product (Invoiced Qty)</th>
-                    <th className="p-2.5 w-24">Return Qty</th>
-                    <th className="p-2.5">Condition</th>
-                    <th className="p-2.5">Reason</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {selectedInvoice.items.map((it) => {
-                    const pid = String(it.productId);
-                    const state = retLines[pid] ?? {
-                      selected: false,
-                      qty: String(it.quantity),
-                      condition: "resalable",
-                      reason: "excess_quantity",
-                    };
-                    return (
-                      <tr key={pid}>
-                        <td className="p-2.5">
-                          <input
-                            type="checkbox"
-                            checked={state.selected}
-                            onChange={(e) =>
-                              setRetLines({
-                                ...retLines,
-                                [pid]: { ...state, selected: e.target.checked },
-                              })
-                            }
-                          />
-                        </td>
-                        <td className="p-2.5 font-semibold">
-                          {it.productName} (Inv: {it.quantity})
-                        </td>
-                        <td className="p-2.5">
-                          <input
-                            type="number"
-                            min="0.01"
-                            max={it.quantity}
-                            step="0.01"
-                            value={state.qty}
-                            onChange={(e) =>
-                              setRetLines({
-                                ...retLines,
-                                [pid]: { ...state, qty: e.target.value },
-                              })
-                            }
-                            className="w-20 rounded border px-2 py-1 font-mono"
-                          />
-                        </td>
-                        <td className="p-2.5">
-                          <select
-                            value={state.condition}
-                            onChange={(e) =>
-                              setRetLines({
-                                ...retLines,
-                                [pid]: {
-                                  ...state,
-                                  condition: e.target.value as typeof state.condition,
-                                },
-                              })
-                            }
-                            className="rounded border px-2 py-1 bg-white"
-                          >
-                            <option value="resalable">Resalable (Restore Batch)</option>
-                            <option value="damaged">Damaged (Quarantine)</option>
-                            <option value="expired">Expired (Quarantine)</option>
-                            <option value="inspection_required">Inspection Required</option>
-                          </select>
-                        </td>
-                        <td className="p-2.5">
-                          <select
-                            value={state.reason}
-                            onChange={(e) =>
-                              setRetLines({
-                                ...retLines,
-                                [pid]: {
-                                  ...state,
-                                  reason: e.target.value as typeof state.reason,
-                                },
-                              })
-                            }
-                            className="rounded border px-2 py-1 bg-white"
-                          >
-                            <option value="excess_quantity">Excess Quantity</option>
-                            <option value="damaged">Damaged</option>
-                            <option value="expired">Expired</option>
-                            <option value="wrong_product">Wrong Product</option>
-                            <option value="defective">Defective</option>
-                            <option value="other">Other</option>
-                          </select>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="bg-slate-50 border-b text-slate-600">
+                    <tr>
+                      <th className="p-2.5">Return</th>
+                      <th className="p-2.5">Product (Invoiced Qty)</th>
+                      <th className="p-2.5 w-24">Return Qty</th>
+                      <th className="p-2.5">Condition</th>
+                      <th className="p-2.5">Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {selectedInvoice.items.map((it) => {
+                      const pid = String(it.productId);
+                      const state = retLines[pid] ?? {
+                        selected: false,
+                        qty: String(it.quantity),
+                        condition: "resalable",
+                        reason: "excess_quantity",
+                      };
+                      return (
+                        <tr key={pid}>
+                          <td className="p-2.5">
+                            <input
+                              type="checkbox"
+                              checked={state.selected}
+                              onChange={(e) =>
+                                setRetLines({
+                                  ...retLines,
+                                  [pid]: { ...state, selected: e.target.checked },
+                                })
+                              }
+                            />
+                          </td>
+                          <td className="p-2.5 font-semibold">
+                            {it.productName} (Inv: {it.quantity})
+                          </td>
+                          <td className="p-2.5">
+                            <input
+                              type="number"
+                              min="0.01"
+                              max={it.quantity}
+                              step="0.01"
+                              value={state.qty}
+                              onChange={(e) =>
+                                setRetLines({
+                                  ...retLines,
+                                  [pid]: { ...state, qty: e.target.value },
+                                })
+                              }
+                              className="w-20 rounded border px-2 py-1 font-mono"
+                            />
+                          </td>
+                          <td className="p-2.5">
+                            <select
+                              value={state.condition}
+                              onChange={(e) =>
+                                setRetLines({
+                                  ...retLines,
+                                  [pid]: {
+                                    ...state,
+                                    condition: e.target.value as typeof state.condition,
+                                  },
+                                })
+                              }
+                              className="rounded border px-2 py-1 bg-white"
+                            >
+                              <option value="resalable">Resalable (Restore Batch)</option>
+                              <option value="damaged">Damaged (Quarantine)</option>
+                              <option value="expired">Expired (Quarantine)</option>
+                              <option value="inspection_required">Inspection Required</option>
+                            </select>
+                          </td>
+                          <td className="p-2.5">
+                            <select
+                              value={state.reason}
+                              onChange={(e) =>
+                                setRetLines({
+                                  ...retLines,
+                                  [pid]: {
+                                    ...state,
+                                    reason: e.target.value as typeof state.reason,
+                                  },
+                                })
+                              }
+                              className="rounded border px-2 py-1 bg-white"
+                            >
+                              <option value="excess_quantity">Excess Quantity</option>
+                              <option value="damaged">Damaged</option>
+                              <option value="expired">Expired</option>
+                              <option value="wrong_product">Wrong Product</option>
+                              <option value="defective">Defective</option>
+                              <option value="other">Other</option>
+                            </select>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           ) : null}
 

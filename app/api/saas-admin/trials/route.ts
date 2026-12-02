@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { TRIAL_DURATION_DAYS } from "@/config/constants";
@@ -18,7 +19,10 @@ const patchTrialSchema = z.discriminatedUnion("mode", [
   }),
   z.object({
     mode: z.literal("extend_trial"),
-    subscriptionId: z.string().min(1),
+    subscriptionId: z
+      .string()
+      .trim()
+      .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid subscription ID."),
     extendDays: z.coerce.number().int().min(1).max(90),
   }),
 ]);

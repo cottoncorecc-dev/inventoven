@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
@@ -6,8 +7,13 @@ import { logBusinessActivity } from "@/lib/services/rbac";
 import { Purchase } from "@/models/Purchase";
 import { PurchaseReceipt } from "@/models/PurchaseReceipt";
 
+const objectIdString = z
+  .string()
+  .trim()
+  .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid ID format.");
+
 const purchaseSchema = z.object({
-  supplierId: z.string().trim().min(12),
+  supplierId: objectIdString,
   invoiceNumber: z.string().trim().max(60).optional(),
   purchaseDate: z.string().optional(),
   dueDate: z.string().optional(),
@@ -23,7 +29,7 @@ const purchaseSchema = z.object({
   items: z
     .array(
       z.object({
-        productId: z.string().trim().min(12),
+        productId: objectIdString,
         quantity: z.coerce.number().positive(),
         unitCost: z.coerce.number().min(0),
         discount: z.coerce.number().min(0).default(0),
@@ -44,6 +50,9 @@ export async function GET(req: NextRequest) {
   const supplierId = req.nextUrl.searchParams.get("supplierId")?.trim();
 
   if (purchaseId) {
+    if (!mongoose.Types.ObjectId.isValid(purchaseId)) {
+      return NextResponse.json({ error: "Invalid purchase ID." }, { status: 400 });
+    }
     const purchase = await Purchase.findOne({ _id: purchaseId, businessId: bId })
       .populate("supplierId", "name phone address taxNumber")
       .lean();
@@ -62,7 +71,12 @@ export async function GET(req: NextRequest) {
 
   const filter: Record<string, unknown> = { businessId: bId };
   if (status && status !== "all") filter.status = status;
-  if (supplierId) filter.supplierId = supplierId;
+  if (supplierId) {
+    if (!mongoose.Types.ObjectId.isValid(supplierId)) {
+      return NextResponse.json({ error: "Invalid supplier ID." }, { status: 400 });
+    }
+    filter.supplierId = supplierId;
+  }
 
   const purchases = await Purchase.find(filter)
     .sort({ purchaseDate: -1, createdAt: -1 })
@@ -144,11 +158,11 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const purchaseId = String(body.purchaseId || "");
-    const action = String(body.action || "");
-    if (!purchaseId || !action) {
+    const purchaseId = String(body.purchaseId || "").trim();
+    const action = String(body.action || "").trim();
+    if (!purchaseId || !action || !mongoose.Types.ObjectId.isValid(purchaseId)) {
       return NextResponse.json(
-        { error: "purchaseId and action are required." },
+        { error: "Valid purchaseId and action are required." },
         { status: 400 }
       );
     }
@@ -182,6 +196,13 @@ export async function PATCH(req: NextRequest) {
     }
 
     if (action === "confirm") {
+      const paidAmount = Number(body.paidAmount ?? 0);
+      if (!Number.isFinite(paidAmount) || paidAmount < 0) {
+        return NextResponse.json(
+          { error: "Paid amount must be a valid non-negative number." },
+          { status: 400 }
+        );
+      }
       // Confirming a draft re-uses createOrConfirmPurchase logic cleanly via deleting draft placeholder or confirming items
       const confirmed = await createOrConfirmPurchase({
         businessId: bId,
@@ -198,7 +219,7 @@ export async function PATCH(req: NextRequest) {
         })),
         shippingCost: draft.shippingCost,
         otherCosts: draft.otherCosts,
-        paidAmount: Number(body.paidAmount ?? 0),
+        paidAmount,
         paymentMethod: body.paymentMethod ?? draft.paymentMethod,
         notes: draft.notes,
         status: "confirmed",

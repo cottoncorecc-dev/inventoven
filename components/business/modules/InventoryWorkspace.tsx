@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { FiEye, FiPlus, FiX } from "react-icons/fi";
+import { FiEye, FiPlus, FiSearch, FiX } from "react-icons/fi";
 import {
   formatMoney,
   ModuleHeader,
@@ -285,20 +285,44 @@ export default function InventoryWorkspace({
         }
       />
 
-      <div className="flex items-center justify-between gap-3">
-        <input
-          type="text"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Filter by product, SKU, or batch number..."
-          className="w-full max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
-        />
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex-1 min-w-[220px] max-w-sm">
+          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Filter inventory"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Filter by product, SKU, or batch number..."
+            className="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs focus:border-[#1D4ED8] focus:outline-none"
+          />
+        </div>
+        {q ? (
+          <button
+            type="button"
+            onClick={() => setQ("")}
+            className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Reset
+          </button>
+        ) : null}
       </div>
 
       {/* Batch Detail Modal */}
       {batchDetail ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Batch ${batchDetail.batch.batchNumber} details`}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setBatchDetail(null);
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setBatchDetail(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-4"
+        >
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 space-y-5 shadow-md">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-display text-lg font-bold text-[#0F294A]">
@@ -313,9 +337,11 @@ export default function InventoryWorkspace({
               <button
                 type="button"
                 onClick={() => setBatchDetail(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                title="Close modal (Esc)"
+                aria-label="Close batch detail modal"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
-                <FiX className="h-5 w-5" />
+                <FiX className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -353,32 +379,34 @@ export default function InventoryWorkspace({
               {batchDetail.allocations.length === 0 ? (
                 <p className="text-xs text-slate-500">No sales allocated from this batch yet.</p>
               ) : (
-                <table className="w-full text-left text-xs border border-slate-200 rounded-lg overflow-hidden">
-                  <thead className="bg-slate-50 text-slate-600">
-                    <tr>
-                      <th className="px-3 py-2">Invoice</th>
-                      <th className="px-3 py-2 text-right">Qty Sold</th>
-                      <th className="px-3 py-2 text-right">Returned</th>
-                      <th className="px-3 py-2 text-right">Sell Price</th>
-                      <th className="px-3 py-2 text-right">Landed Cost</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {batchDetail.allocations.map((a) => (
-                      <tr key={a._id}>
-                        <td className="px-3 py-2 font-mono font-semibold">{a.invoiceNumber}</td>
-                        <td className="px-3 py-2 text-right font-mono">{a.quantityAllocated}</td>
-                        <td className="px-3 py-2 text-right font-mono">{a.quantityReturned}</td>
-                        <td className="px-3 py-2 text-right font-mono">
-                          {formatMoney(a.unitSellingPrice, currency)}
-                        </td>
-                        <td className="px-3 py-2 text-right font-mono">
-                          {formatMoney(a.unitLandedCost, currency)}
-                        </td>
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-600">
+                      <tr>
+                        <th className="px-3 py-2">Invoice</th>
+                        <th className="px-3 py-2 text-right">Qty Sold</th>
+                        <th className="px-3 py-2 text-right">Returned</th>
+                        <th className="px-3 py-2 text-right">Sell Price</th>
+                        <th className="px-3 py-2 text-right">Landed Cost</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {batchDetail.allocations.map((a) => (
+                        <tr key={a._id}>
+                          <td className="px-3 py-2 font-mono font-semibold">{a.invoiceNumber}</td>
+                          <td className="px-3 py-2 text-right font-mono">{a.quantityAllocated}</td>
+                          <td className="px-3 py-2 text-right font-mono">{a.quantityReturned}</td>
+                          <td className="px-3 py-2 text-right font-mono">
+                            {formatMoney(a.unitSellingPrice, currency)}
+                          </td>
+                          <td className="px-3 py-2 text-right font-mono">
+                            {formatMoney(a.unitLandedCost, currency)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
 

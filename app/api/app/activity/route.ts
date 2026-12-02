@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
+import { escapeRegex } from "@/lib/utils/format";
 import { ActivityLog } from "@/models/ActivityLog";
 import { FinancialTransaction } from "@/models/FinancialTransaction";
 import { StockMovement } from "@/models/StockMovement";
@@ -71,10 +72,11 @@ export async function GET(req: NextRequest) {
     businessId: bId,
   };
   if (q) {
+    const safeQ = escapeRegex(q);
     filter.$or = [
-      { actorEmail: { $regex: q, $options: "i" } },
-      { action: { $regex: q, $options: "i" } },
-      { resourceType: { $regex: q, $options: "i" } },
+      { actorEmail: { $regex: safeQ, $options: "i" } },
+      { action: { $regex: safeQ, $options: "i" } },
+      { resourceType: { $regex: safeQ, $options: "i" } },
     ];
   }
 

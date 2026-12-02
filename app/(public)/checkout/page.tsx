@@ -1,99 +1,112 @@
 import type { Metadata } from "next";
+import { FiCreditCard } from "react-icons/fi";
 import { CheckoutClient } from "@/components/website/CheckoutClient";
-import {
-  DEFAULT_BANK_DETAILS,
-  DEFAULT_CURRENCIES,
-  DEFAULT_PLANS,
-} from "@/config/constants";
 import { getServerSession } from "@/lib/auth/session";
 import { connectDB, isDatabaseConfigured } from "@/lib/db/mongodb";
-import { ensureBaseCatalogSeeded } from "@/lib/db/seed";
-import { Currency } from "@/models/Currency";
-import { Plan } from "@/models/Plan";
-import { SystemSetting } from "@/models/SystemSetting";
-import type { CurrencyCode, CurrencyConfig, PlanConfig } from "@/types";
+import {
+  getCachedBankDetails,
+  getCachedPublicCurrencies,
+  getCachedPublicPlans,
+} from "@/lib/website/catalog-cache";
+import { Business } from "@/models/Business";
+import { BusinessMembership } from "@/models/BusinessMembership";
+import { Subscription } from "@/models/Subscription";
+import type { CurrencyCode } from "@/types";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Checkout",
-  description: "Choose a payment method and complete INVENTOVEN subscription checkout.",
+  description:
+    "Select your plan, review pricing in your preferred currency, and complete INVENTOVEN checkout securely.",
 };
 
 export default async function CheckoutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ plan?: string; currency?: string }>;
+  searchParams: Promise<{
+    plan?: string;
+    currency?: string;
+    intent?: string;
+    cancelled?: string;
+  }>;
 }) {
-  const params = await searchParams;
-  const session = await getServerSession();
+  const [params, session, plans, currencies, bankDetails] = await Promise.all([
+    searchParams,
+    getServerSession(),
+    getCachedPublicPlans(),
+    getCachedPublicCurrencies(),
+    getCachedBankDetails(),
+  ]);
+
   const isAuthenticated = Boolean(session && session.systemRole === "customer");
+  let workspaces: {
+    id: string;
+    name: string;
+    email: string;
+    subscriptionStatus: string;
+    trialUsed: boolean;
+  }[] = [];
 
-  let plans: PlanConfig[] = DEFAULT_PLANS;
-  let currencies: CurrencyConfig[] = DEFAULT_CURRENCIES;
-  let bankDetails = DEFAULT_BANK_DETAILS;
-
-  if (isDatabaseConfigured()) {
+  if (isDatabaseConfigured() && isAuthenticated && session?.userId) {
     try {
       await connectDB();
-      await ensureBaseCatalogSeeded();
-      const [dbPlans, dbCurrencies, bankSetting] = await Promise.all([
-        Plan.find({ isActive: true }).sort({ sortOrder: 1 }).lean(),
-        Currency.find({ isActive: true }).sort({ isDefault: -1, code: 1 }).lean(),
-        SystemSetting.findOne({ key: "bank_details" }).lean(),
-      ]);
+      const memberships = await BusinessMembership.find({
+        userId: session.userId,
+        status: "active",
+      }).lean();
 
-      if (dbPlans.length > 0) {
-        plans = dbPlans.map((p) => ({
-          code: p.code,
-          name: p.name,
-          billingType: p.billingType,
-          baseCurrency: p.baseCurrency,
-          basePrice: p.basePrice,
-          description: p.description,
-          features: p.features,
-          limits: p.limits,
-          sortOrder: p.sortOrder,
-          isActive: p.isActive,
+      const bizIds = memberships.map((m) => m.businessId);
+      if (bizIds.length > 0) {
+        const [bizDocs, subDocs] = await Promise.all([
+          Business.find({ _id: { $in: bizIds }, status: "active" }).lean(),
+          Subscription.find({ businessId: { $in: bizIds } }).lean(),
+        ]);
+        const subByBiz = new Map(
+          subDocs.map((s) => [String(s.businessId), s.status])
+        );
+        workspaces = bizDocs.map((b) => ({
+          id: String(b._id),
+          name: b.name,
+          email: b.email,
+          subscriptionStatus: subByBiz.get(String(b._id)) || "Trial",
+          trialUsed: Boolean(b.trialUsed),
         }));
-      }
-      if (dbCurrencies.length > 0) {
-        currencies = dbCurrencies.map((c) => ({
-          code: c.code,
-          name: c.name,
-          symbol: c.symbol,
-          exchangeRateFromPKR: c.exchangeRateFromPKR,
-          isDefault: c.isDefault,
-          isActive: c.isActive,
-          supportedProviders: c.supportedProviders,
-        }));
-      }
-      if (bankSetting?.value) {
-        bankDetails = { ...DEFAULT_BANK_DETAILS, ...(bankSetting.value as Record<string, string>) };
       }
     } catch {
-      // Fallback safely
+      workspaces = [];
     }
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-          Subscription Checkout
-        </p>
-        <h1 className="mt-1 font-display text-3xl font-bold text-[#0F294A]">
-          Complete Your INVENTOVEN Plan
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Review your display currency and actual settlement currency before submitting payment.
-        </p>
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
+      <div className="border-b border-slate-200 pb-6 flex items-start gap-4">
+        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0F294A] text-white shrink-0 mt-0.5 shadow-xs">
+          <FiCreditCard className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+            Self-Service Subscription Checkout
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#0F294A]">
+            Complete Your INVENTOVEN Plan
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-600">
+            Review your workspace, display currency, and eligible payment methods before confirming.
+          </p>
+        </div>
       </div>
 
       <CheckoutClient
         initialPlanCode={params.plan}
         initialCurrency={params.currency as CurrencyCode | undefined}
+        initialIntent={params.intent === "trial" ? "trial" : "buy"}
+        wasCancelled={params.cancelled === "1"}
         isAuthenticated={isAuthenticated}
+        userFullName={session?.fullName}
+        userEmail={session?.email}
+        activeBusinessId={session?.activeBusinessId}
+        workspaces={workspaces}
         plans={plans}
         currencies={currencies}
         bankDetails={bankDetails}

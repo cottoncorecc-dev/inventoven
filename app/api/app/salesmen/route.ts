@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
 import { hasApiPermission, logBusinessActivity } from "@/lib/services/rbac";
@@ -114,9 +115,9 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const membershipId = String(body.membershipId || "");
-    if (!membershipId) {
-      return NextResponse.json({ error: "membershipId is required." }, { status: 400 });
+    const membershipId = String(body.membershipId || "").trim();
+    if (!membershipId || !mongoose.Types.ObjectId.isValid(membershipId)) {
+      return NextResponse.json({ error: "Valid membershipId is required." }, { status: 400 });
     }
 
     const membership = await BusinessMembership.findOne({
@@ -128,13 +129,18 @@ export async function PATCH(req: NextRequest) {
     }
 
     if (body.maxDiscountPercent !== undefined) {
-      membership.maxDiscountPercent = Math.max(
-        0,
-        Math.min(100, Number(body.maxDiscountPercent))
-      );
+      const val = Number(body.maxDiscountPercent);
+      if (!Number.isFinite(val)) {
+        return NextResponse.json({ error: "Invalid max discount percent." }, { status: 400 });
+      }
+      membership.maxDiscountPercent = Math.max(0, Math.min(100, val));
     }
     if (body.salesTarget !== undefined) {
-      membership.salesTarget = Math.max(0, Number(body.salesTarget));
+      const val = Number(body.salesTarget);
+      if (!Number.isFinite(val)) {
+        return NextResponse.json({ error: "Invalid sales target." }, { status: 400 });
+      }
+      membership.salesTarget = Math.max(0, val);
     }
 
     await membership.save();

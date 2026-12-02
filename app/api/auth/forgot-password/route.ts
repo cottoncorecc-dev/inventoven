@@ -3,6 +3,7 @@ import { checkRateLimit, getClientIp } from "@/lib/auth/rate-limit";
 import { connectDB, isDatabaseConfigured } from "@/lib/db/mongodb";
 import { generateSecureToken, hashToken } from "@/lib/auth/password";
 import { verifyMutationOrigin } from "@/lib/auth/session";
+import { sendTransactionalEmail } from "@/lib/email/mailer";
 import { forgotPasswordSchema } from "@/lib/validation/schemas";
 import { ActivityLog } from "@/models/ActivityLog";
 import { User } from "@/models/User";
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Database is not configured yet. Please set MONGODB_URI in environment variables to issue password reset tokens.",
+            "Database is not configured yet. Please set MONGODB_URI in your environment variables to issue password reset tokens.",
         },
         { status: 503 }
       );
@@ -55,6 +56,20 @@ export async function POST(req: NextRequest) {
       user.resetPasswordExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
       await user.save();
 
+      await sendTransactionalEmail({
+        to: user.email,
+        eventType: "password_reset",
+        subject: "Reset Your INVENTOVEN Password",
+        heading: "Password Reset Request",
+        bodyLines: [
+          "We received a request to reset the password for your INVENTOVEN account.",
+          "This secure recovery link expires in 30 minutes. If you did not request this reset, please ignore this email.",
+        ],
+        userId: user._id,
+        actionLabel: "Reset Password",
+        actionUrl: `/reset-password?token=${encodeURIComponent(rawToken)}`,
+      });
+
       await ActivityLog.create({
         scope: user.systemRole === "saas_admin" ? "saas_admin" : "business",
         actorUserId: user._id,
@@ -68,7 +83,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       message:
-        "If an account matches that email address, a secure password recovery token has been generated. Configure SMTP email settings in SaaS Admin to deliver reset emails.",
+        "If an account matches that email address, a password recovery email has been queued/dispatched.",
     });
   } catch (err) {
     console.error("Forgot password error:", err);

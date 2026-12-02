@@ -5,6 +5,8 @@ export type BusinessRole = "owner" | "manager" | "salesman";
 export type SubscriptionStatus =
   | "Trial"
   | "Pending Payment"
+  | "Pending Approval"
+  | "Payment Failed"
   | "Active"
   | "Expired"
   | "Cancelled"
@@ -20,9 +22,12 @@ export type PaymentStatus =
   | "paid"
   | "rejected"
   | "failed"
+  | "cancelled"
   | "refunded";
 
-export type CurrencyCode = "PKR" | "USD" | "GBP" | "SAR" | "AED";
+export type CurrencyCode = "PKR" | "USD" | "EUR" | "GBP" | "AED" | "SAR";
+
+export type BillingType = "monthly" | "yearly" | "lifetime";
 
 export interface SessionPayload {
   userId: string;
@@ -50,9 +55,12 @@ export interface CurrencyConfig {
 export interface PlanConfig {
   code: string;
   name: string;
-  billingType: "monthly" | "lifetime";
+  billingType: BillingType;
   baseCurrency: CurrencyCode;
   basePrice: number;
+  discountPercent?: number;
+  discountLabel?: string;
+  currencyOverrides?: Record<string, number>;
   description: string;
   features: string[];
   limits: {
@@ -67,6 +75,18 @@ export interface PlanConfig {
   };
   sortOrder: number;
   isActive: boolean;
+}
+
+export interface BankAndWalletDetails {
+  bankName: string;
+  accountTitle: string;
+  accountNumber: string;
+  iban: string;
+  instructions: string;
+  walletProvider: string;
+  walletAccountTitle: string;
+  walletNumber: string;
+  walletInstructions: string;
 }
 
 export interface SidebarNavItem {
@@ -123,4 +143,3 @@ export type BusinessPermission =
   | "reports.read"
   | "users.manage"
   | "settings.manage";
-

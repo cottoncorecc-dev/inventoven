@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
@@ -12,9 +13,14 @@ import { InventoryBatch } from "@/models/InventoryBatch";
 import { Product } from "@/models/Product";
 import { StockMovement } from "@/models/StockMovement";
 
+const objectIdString = z
+  .string()
+  .trim()
+  .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid ID format.");
+
 const createDamagedSchema = z.object({
-  productId: z.string().trim().min(12),
-  batchId: z.string().trim().min(12),
+  productId: objectIdString,
+  batchId: objectIdString,
   quantity: z.coerce.number().positive(),
   condition: z.enum(["damaged", "expired", "inspection"]).default("damaged"),
   reason: z.string().trim().min(3).max(500),
@@ -22,7 +28,7 @@ const createDamagedSchema = z.object({
 });
 
 const patchDamagedSchema = z.object({
-  id: z.string().trim().min(12),
+  id: objectIdString,
   action: z.enum(["approve", "reject", "release_saleable", "release_damaged"]),
 });
 

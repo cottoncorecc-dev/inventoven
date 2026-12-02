@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
@@ -28,8 +29,14 @@ const createSchema = z.discriminatedUnion("entity", [
   }),
   z.object({
     entity: z.literal("conversion"),
-    fromUnitId: z.string().trim().min(12),
-    toUnitId: z.string().trim().min(12),
+    fromUnitId: z
+      .string()
+      .trim()
+      .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid source unit ID."),
+    toUnitId: z
+      .string()
+      .trim()
+      .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid target unit ID."),
     factor: z.coerce.number().positive(),
   }),
 ]);
@@ -176,9 +183,11 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const entity = String(body.entity || "");
-    const id = String(body.id || "");
-    if (!id) return NextResponse.json({ error: "Record ID required." }, { status: 400 });
+    const entity = String(body.entity || "").trim();
+    const id = String(body.id || "").trim();
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Valid Record ID required." }, { status: 400 });
+    }
 
     if (entity === "category") {
       const updated = await Category.findOneAndUpdate(
@@ -244,10 +253,10 @@ export async function DELETE(req: NextRequest) {
   const bId = ctx.business._id;
 
   const entity = req.nextUrl.searchParams.get("entity");
-  const id = req.nextUrl.searchParams.get("id");
-  const reassignToId = req.nextUrl.searchParams.get("reassignToId");
-  if (!entity || !id) {
-    return NextResponse.json({ error: "Entity and id are required." }, { status: 400 });
+  const id = req.nextUrl.searchParams.get("id")?.trim();
+  const reassignToId = req.nextUrl.searchParams.get("reassignToId")?.trim();
+  if (!entity || !id || !mongoose.Types.ObjectId.isValid(id)) {
+    return NextResponse.json({ error: "Entity and valid id are required." }, { status: 400 });
   }
 
   if (entity === "category") {
@@ -257,6 +266,12 @@ export async function DELETE(req: NextRequest) {
     });
     if (dependentCount > 0) {
       if (reassignToId && reassignToId !== id) {
+        if (!mongoose.Types.ObjectId.isValid(reassignToId)) {
+          return NextResponse.json(
+            { error: "Invalid target category ID." },
+            { status: 400 }
+          );
+        }
         const targetCat = await Category.findOne({
           _id: reassignToId,
           businessId: bId,

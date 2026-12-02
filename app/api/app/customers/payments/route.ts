@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
@@ -5,8 +6,13 @@ import { recordCustomerPayment } from "@/lib/services/finance";
 import { CustomerPayment } from "@/models/CustomerPayment";
 import { SalesInvoice } from "@/models/SalesInvoice";
 
+const objectIdString = z
+  .string()
+  .trim()
+  .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid ID format.");
+
 const customerPaymentSchema = z.object({
-  customerId: z.string().trim().min(12),
+  customerId: objectIdString,
   amount: z.coerce.number().positive(),
   paymentMethod: z.enum(["cash", "bank_transfer", "card", "other"]).default("cash"),
   paymentDate: z.string().optional(),
@@ -14,7 +20,7 @@ const customerPaymentSchema = z.object({
   allocations: z
     .array(
       z.object({
-        salesInvoiceId: z.string().trim().min(12),
+        salesInvoiceId: objectIdString,
         amountAllocated: z.coerce.number().positive(),
       })
     )
@@ -30,7 +36,12 @@ export async function GET(req: NextRequest) {
 
   const customerId = req.nextUrl.searchParams.get("customerId")?.trim();
   const filter: Record<string, unknown> = { businessId: bId };
-  if (customerId) filter.customerId = customerId;
+  if (customerId) {
+    if (!mongoose.Types.ObjectId.isValid(customerId)) {
+      return NextResponse.json({ error: "Invalid customer ID." }, { status: 400 });
+    }
+    filter.customerId = customerId;
+  }
 
   const [payments, openInvoices] = await Promise.all([
     CustomerPayment.find(filter)

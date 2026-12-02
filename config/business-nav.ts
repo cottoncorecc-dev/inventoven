@@ -241,6 +241,11 @@ export const BUSINESS_NAV: SidebarNavGroup[] = [
         allowedBusinessRoles: ["owner"],
       },
       {
+        label: "Subscription & Billing",
+        href: "/app/settings/subscription",
+        allowedBusinessRoles: ["owner", "manager"],
+      },
+      {
         label: "Account Settings",
         href: "/app/settings/account",
         allowedBusinessRoles: ["owner", "manager", "salesman"],

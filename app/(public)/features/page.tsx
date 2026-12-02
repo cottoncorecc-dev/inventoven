@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  FiActivity,
+  FiArrowRight,
   FiBarChart2,
+  FiCheck,
   FiCheckSquare,
   FiDollarSign,
   FiLayers,
-  FiMonitor,
   FiPackage,
   FiRotateCcw,
   FiShield,
   FiShoppingBag,
   FiShoppingCart,
-  FiTruck,
+  FiTag,
   FiUsers,
 } from "react-icons/fi";
 import {
@@ -21,93 +21,161 @@ import {
   getWebsiteSectionContent,
 } from "@/lib/website/content";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Features",
   description:
-    "Explore INVENTOVEN wholesale inventory, batch tracking, POS, order verification, and accounting features.",
+    "Explore INVENTOVEN modules: Inventory, Purchases, Sales & POS, Customer Ledgers, Order Verification, Returns, Finance, Reports, and Team Security.",
   alternates: { canonical: "/features" },
 };
 
-const FEATURE_MODULES = [
+const FEATURE_SECTIONS = [
   {
+    id: "inventory",
     icon: FiPackage,
-    title: "Product Management",
-    description:
-      "Organize SKUs, categories, brands, packaging units, and wholesale pricing structures in a centralized catalog.",
-  },
-  {
-    icon: FiLayers,
     title: "Inventory Management",
-    description:
-      "Monitor stock levels across your business workspace with stock adjustments, damaged goods logs, and low-stock alerts.",
+    subtitle:
+      "Track products, batch lots, FIFO allocations, and stock adjustments accurately.",
+    items: [
+      "Product management",
+      "Categories and brands",
+      "Units and conversions",
+      "SKU, barcode and product codes",
+      "Opening stock",
+      "Stock adjustments",
+      "Batch inventory",
+      "FIFO management",
+      "Damaged and expired stock",
+      "Low-stock alerts",
+      "CSV import and export",
+    ],
   },
   {
-    icon: FiActivity,
-    title: "Batch-Based Inventory",
-    description:
-      "Track incoming stock by batch lot and purchase cost to maintain accurate batch-wise valuation and profit visibility.",
-  },
-  {
+    id: "purchases",
     icon: FiShoppingBag,
     title: "Purchase Management",
-    description:
-      "Manage new purchases, purchase orders, purchase history, and incoming supplier batch allocations.",
+    subtitle:
+      "Control supplier procurement, receiving schedules, freight costs, and payables.",
+    items: [
+      "Supplier management",
+      "Purchase recording",
+      "Purchase orders",
+      "Partial and full receiving",
+      "Freight and additional costs",
+      "Landed product cost",
+      "Supplier payments",
+      "Supplier ledger",
+    ],
   },
   {
-    icon: FiTruck,
-    title: "Supplier Management",
-    description:
-      "Maintain supplier directories, supplier payments, and complete payable ledgers for wholesale procurement.",
-  },
-  {
+    id: "sales-pos",
     icon: FiShoppingCart,
-    title: "Sales and Orders",
-    description:
-      "Handle wholesale order lifecycles from creation and pending status to confirmation, dispatch, completion, and invoicing.",
+    title: "Sales and POS",
+    subtitle:
+      "Accelerate wholesale order fulfillment, counter billing, and salesman route collections.",
+    items: [
+      "Sales order creation",
+      "POS checkout",
+      "Barcode and SKU search",
+      "Cash and credit sales",
+      "Customer discounts",
+      "Sales invoices",
+      "Salesman performance",
+      "Cash handovers",
+    ],
   },
   {
-    icon: FiMonitor,
-    title: "Salesman POS",
-    description:
-      "Equip field salesmen and counter staff with a dedicated POS interface, salesman order logs, and performance tracking.",
-  },
-  {
+    id: "customers",
     icon: FiUsers,
-    title: "Customer and Shop Management",
-    description:
-      "Manage retail shops and wholesale buyers, credit balances, customer ledgers, and payment collections.",
+    title: "Customer Management",
+    subtitle:
+      "Maintain full clarity over retail shops, credit limits, and outstanding balances.",
+    items: [
+      "Customer directory",
+      "Customer transaction history",
+      "Customer ledger",
+      "Outstanding balances",
+      "Aging receivables",
+      "Customer payment allocation",
+    ],
   },
   {
+    id: "verification",
     icon: FiCheckSquare,
     title: "Order Verification",
-    description:
-      "Audit orders through verification requests, approval/rejection workflows, signed invoices, and verification history.",
+    subtitle:
+      "Confirm orders with buyers digitally before dispatch using signed invoice links.",
+    items: [
+      "Shareable order verification links",
+      "Customer review of order details",
+      "Previous balance visibility",
+      "Digital signatures",
+      "Order approval and rejection",
+      "Signed invoice records",
+    ],
   },
   {
+    id: "returns",
     icon: FiRotateCcw,
-    title: "Sales Returns",
-    description:
-      "Process return requests with pending approval queues, approved/rejected tracking, and full return history.",
+    title: "Returns Management",
+    subtitle:
+      "Handle invoice-linked returns with clean stock restoration and financial reversals.",
+    items: [
+      "Invoice-linked returns",
+      "Return approval",
+      "Resalable stock restoration",
+      "Damaged stock handling",
+      "Financial reversal",
+    ],
   },
   {
+    id: "finance",
     icon: FiDollarSign,
     title: "Accounts and Finance",
-    description:
-      "Track customer receivables, supplier payables, business expenses, payments, and financial transactions.",
+    subtitle:
+      "Keep receivables, payables, operating expenses, and cash transactions reconciled.",
+    items: [
+      "Financial overview",
+      "Profit and loss",
+      "Expenses",
+      "Receivables",
+      "Payables",
+      "Payment register",
+      "Financial transactions",
+    ],
   },
   {
+    id: "reports",
     icon: FiBarChart2,
     title: "Reports and Analytics",
-    description:
-      "Access structured reporting for sales, purchases, batch-wise profit, product-wise profit, and stock valuation.",
+    subtitle:
+      "Make data-backed wholesale decisions across every operational dimension.",
+    items: [
+      "Sales reports",
+      "Purchase reports",
+      "Inventory valuation reports",
+      "Batch-wise profit reports",
+      "Product-wise profit reports",
+      "Customer and supplier reports",
+      "Salesman performance reports",
+      "Returns and expense reports",
+    ],
   },
   {
+    id: "security",
     icon: FiShield,
-    title: "User Roles and Permissions",
-    description:
-      "Assign Owner, Manager, and Salesman roles with server-enforced workspace isolation and permissions.",
+    title: "Team and Security",
+    subtitle:
+      "Protect company records with strict tenant isolation, role controls, and backups.",
+    items: [
+      "Multiple users",
+      "Roles and permissions",
+      "Business data isolation",
+      "Activity logs",
+      "Transaction logs",
+      "Backup and restore",
+    ],
   },
 ];
 
@@ -118,69 +186,82 @@ export default async function FeaturesPage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
+    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-12">
       <div className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-          {content.eyebrow}
+        <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+          <FiLayers className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{content.eyebrow}</span>
         </p>
-        <h1 className="mt-2 font-display text-3xl font-bold text-[#0F294A] sm:text-4xl">
+        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0F294A] sm:text-4xl text-balance">
           {content.title}
         </h1>
-        <p className="mt-3 text-base text-slate-600 leading-relaxed">
+        <p className="mt-4 text-base text-slate-600 leading-relaxed">
           {content.subtitle}
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {FEATURE_MODULES.map((mod, index) => {
-          const Icon = mod.icon;
+        {FEATURE_SECTIONS.map((section) => {
+          const Icon = section.icon;
           return (
-            <article
-              key={mod.title}
-              className="rounded-xl border border-slate-200 bg-white p-6 flex flex-col justify-between"
+            <section
+              id={section.id}
+              key={section.id}
+              className="rounded-xl border border-slate-200 bg-white p-6 flex flex-col justify-between scroll-mt-24 transition-colors duration-150 hover:border-slate-300"
             >
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0F294A] text-white">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0F294A] text-white shrink-0">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="font-mono text-xs font-semibold text-slate-400">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
+                  <h2 className="font-display text-lg font-semibold text-slate-900">
+                    {section.title}
+                  </h2>
                 </div>
-                <h2 className="mt-4 font-display text-lg font-bold text-slate-900">
-                  {mod.title}
-                </h2>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                  {mod.description}
+                <p className="mt-3 text-sm text-slate-600 leading-relaxed">
+                  {section.subtitle}
                 </p>
+
+                <ul className="mt-5 space-y-2.5 border-t border-slate-100 pt-4">
+                  {section.items.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700"
+                    >
+                      <FiCheck className="h-4 w-4 shrink-0 text-emerald-700 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </article>
+            </section>
           );
         })}
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="rounded-xl border border-slate-200 bg-[#0F294A] p-8 sm:p-10 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div>
-          <h2 className="font-display text-xl font-bold text-[#0F294A]">
-            Explore INVENTOVEN in Your Business Workspace
+          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight">
+            Try Every INVENTOVEN Module Free for 7 Days
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Start a 7-day free trial or review pricing plans.
+          <p className="mt-2 text-sm text-slate-300">
+            Create your isolated business workspace or compare plans to activate directly.
           </p>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
           <Link
-            href="/pricing"
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+            href="/register?intent=trial"
+            className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#0F294A] hover:bg-slate-100 transition-colors whitespace-nowrap"
           >
-            Pricing &amp; Plans
+            <span>Start 7-Day Free Trial</span>
+            <FiArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <Link
-            href="/register"
-            className="rounded-lg bg-[#0F294A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E3A5F] whitespace-nowrap"
+            href="/pricing"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-400 px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1E3A5F] transition-colors whitespace-nowrap"
           >
-            Start Free Trial
+            <FiTag className="h-4 w-4" aria-hidden="true" />
+            <span>View Pricing</span>
           </Link>
         </div>
       </div>

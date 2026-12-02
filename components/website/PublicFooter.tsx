@@ -1,20 +1,32 @@
 import React from "react";
 import Link from "next/link";
-import { FiBox } from "react-icons/fi";
+import {
+  FiBox,
+  FiFileText,
+  FiHome,
+  FiInfo,
+  FiLayers,
+  FiLock,
+  FiLogIn,
+  FiMail,
+  FiShield,
+  FiTag,
+  FiUserPlus,
+} from "react-icons/fi";
 
 export function PublicFooter() {
   return (
     <footer className="border-t border-slate-200 bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
-            <div className="flex items-center gap-2.5 font-display text-lg font-bold text-[#0F294A]">
+            <div className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#0F294A]">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F294A] text-white">
                 <FiBox className="h-4 w-4" aria-hidden="true" />
               </span>
               <span>INVENTOVEN</span>
             </div>
-            <p className="mt-3 max-w-md text-sm text-slate-600 leading-relaxed">
+            <p className="mt-4 max-w-md text-sm text-slate-600 leading-relaxed">
               Modern wholesale inventory and sales management SaaS platform
               engineered by Devntom Solutions for multi-tenant wholesale
               distributors, suppliers, and sales teams.
@@ -25,30 +37,35 @@ export function PublicFooter() {
             <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-slate-900">
               Platform
             </h3>
-            <ul className="mt-3 space-y-2 text-sm text-slate-600">
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
               <li>
-                <Link href="/" className="hover:text-[#0F294A]">
-                  Home
+                <Link href="/" className="inline-flex items-center gap-2 hover:text-[#0F294A] transition-colors duration-150">
+                  <FiHome className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>Home</span>
                 </Link>
               </li>
               <li>
-                <Link href="/features" className="hover:text-[#0F294A]">
-                  Features
+                <Link href="/features" className="inline-flex items-center gap-2 hover:text-[#0F294A] transition-colors duration-150">
+                  <FiLayers className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>Features</span>
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="hover:text-[#0F294A]">
-                  Pricing &amp; Plans
+                <Link href="/pricing" className="inline-flex items-center gap-2 hover:text-[#0F294A] transition-colors duration-150">
+                  <FiTag className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>Pricing &amp; Plans</span>
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-[#0F294A]">
-                  About Us
+                <Link href="/about" className="inline-flex items-center gap-2 hover:text-[#0F294A] transition-colors duration-150">
+                  <FiInfo className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>About Us</span>
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-[#0F294A]">
-                  Contact Us
+                <Link href="/contact" className="inline-flex items-center gap-2 hover:text-[#0F294A] transition-colors duration-150">
+                  <FiMail className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>Contact Us</span>
                 </Link>
               </li>
             </ul>
@@ -58,40 +75,45 @@ export function PublicFooter() {
             <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-slate-900">
               Account &amp; Legal
             </h3>
-            <ul className="mt-3 space-y-2 text-sm text-slate-600">
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
               <li>
-                <Link href="/login" className="hover:text-[#0F294A]">
-                  Customer Login
+                <Link href="/login" className="inline-flex items-center gap-2 hover:text-[#0F294A] transition-colors duration-150">
+                  <FiLogIn className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>Customer Login</span>
                 </Link>
               </li>
               <li>
-                <Link href="/register" className="hover:text-[#0F294A]">
-                  Start Free Trial
+                <Link href="/register" className="inline-flex items-center gap-2 hover:text-[#0F294A] transition-colors duration-150">
+                  <FiUserPlus className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>Start Free Trial</span>
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-[#0F294A]">
-                  Terms &amp; Conditions
+                <Link href="/terms" className="inline-flex items-center gap-2 hover:text-[#0F294A] transition-colors duration-150">
+                  <FiFileText className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>Terms &amp; Conditions</span>
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-[#0F294A]">
-                  Privacy Policy
+                <Link href="/privacy" className="inline-flex items-center gap-2 hover:text-[#0F294A] transition-colors duration-150">
+                  <FiLock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>Privacy Policy</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/saas-admin/login"
-                  className="text-slate-500 hover:text-[#0F294A]"
+                  className="inline-flex items-center gap-2 text-slate-500 hover:text-[#0F294A] transition-colors duration-150"
                 >
-                  SaaS Admin Portal
+                  <FiShield className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>SaaS Admin Portal</span>
                 </Link>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="mt-12 border-t border-slate-200 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p>
             &copy; {new Date().getFullYear()} Devntom Solutions. All rights reserved.
           </p>

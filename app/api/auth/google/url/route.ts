@@ -17,9 +17,10 @@ function resolveBaseOrigin(req: NextRequest): string {
 
 function getOAuthStateSecret(): Uint8Array {
   const raw =
-    process.env.AUTH_SECRET?.trim() ||
-    process.env.GOOGLE_CLIENT_SECRET?.trim() ||
-    "inventoven-oauth-ephemeral-state";
+    process.env.AUTH_SECRET?.trim() || process.env.GOOGLE_CLIENT_SECRET?.trim();
+  if (!raw) {
+    throw new Error("OAuth signing secret is not configured.");
+  }
   return new TextEncoder().encode(raw);
 }
 

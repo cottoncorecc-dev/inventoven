@@ -14,6 +14,7 @@ import {
   formatMoney,
   ModuleHeader,
   QuickLinkBar,
+  SkeletonTableRows,
   StatusBadge,
 } from "@/components/business/modules/ui-helpers";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -387,25 +388,27 @@ export default function ProductsWorkspace({ currency = "PKR" }: { currency?: str
       {/* Filters */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]">
-          <FiSearch className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
           <input
-            type="text"
+            type="search"
+            aria-label="Search products"
             value={q}
             onChange={(e) => {
               setQ(e.target.value);
               setPage(1);
             }}
             placeholder="Search by product name, SKU, code, or barcode..."
-            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-xs focus:border-[#1D4ED8] focus:outline-none"
+            className="h-9 w-full rounded-lg border border-slate-300 pl-9 pr-3 text-xs focus:border-[#1D4ED8] focus:outline-none"
           />
         </div>
         <select
+          aria-label="Filter by category"
           value={filterCat}
           onChange={(e) => {
             setFilterCat(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white"
+          className="h-9 rounded-lg border border-slate-300 px-3 text-xs bg-white"
         >
           <option value="">All Categories</option>
           {categories.map((c) => (
@@ -415,24 +418,50 @@ export default function ProductsWorkspace({ currency = "PKR" }: { currency?: str
           ))}
         </select>
         <select
+          aria-label="Filter by product status"
           value={filterStatus}
           onChange={(e) => {
             setFilterStatus(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white"
+          className="h-9 rounded-lg border border-slate-300 px-3 text-xs bg-white"
         >
           <option value="all">Active &amp; Inactive</option>
           <option value="active">Active Only</option>
           <option value="inactive">Inactive Only</option>
           <option value="archived">Archived</option>
         </select>
+        {(q || filterCat || filterStatus !== "all") ? (
+          <button
+            type="button"
+            onClick={() => {
+              setQ("");
+              setFilterCat("");
+              setFilterStatus("all");
+              setPage(1);
+            }}
+            className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Reset Filters
+          </button>
+        ) : null}
       </div>
 
       {/* Product Form Modal */}
       {showForm ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={editing ? `Edit Product — ${editing.name}` : "Add New Wholesale Product"}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setShowForm(false);
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowForm(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-4"
+        >
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 space-y-4 shadow-md">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="font-display text-lg font-bold text-[#0F294A]">
                 {editing ? `Edit Product — ${editing.name}` : "Add New Wholesale Product"}
@@ -440,9 +469,11 @@ export default function ProductsWorkspace({ currency = "PKR" }: { currency?: str
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                title="Close modal (Esc)"
+                aria-label="Close product form"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
-                <FiX className="h-5 w-5" />
+                <FiX className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
             <form onSubmit={handleSave} className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -669,8 +700,19 @@ export default function ProductsWorkspace({ currency = "PKR" }: { currency?: str
 
       {/* Product Detail Drawer */}
       {detailProduct ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Product details for ${detailProduct.name}`}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setDetailProduct(null);
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDetailProduct(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-4"
+        >
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 space-y-4 shadow-md">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-display text-lg font-bold text-[#0F294A]">
@@ -683,9 +725,11 @@ export default function ProductsWorkspace({ currency = "PKR" }: { currency?: str
               <button
                 type="button"
                 onClick={() => setDetailProduct(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                title="Close modal (Esc)"
+                aria-label="Close product details"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
-                <FiX className="h-5 w-5" />
+                <FiX className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
@@ -749,11 +793,7 @@ export default function ProductsWorkspace({ currency = "PKR" }: { currency?: str
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
-                    Loading products...
-                  </td>
-                </tr>
+                <SkeletonTableRows columns={8} rows={5} />
               ) : paged.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-slate-500">

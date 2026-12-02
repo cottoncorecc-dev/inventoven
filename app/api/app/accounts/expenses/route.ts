@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
@@ -8,7 +9,11 @@ import {
 import { Expense } from "@/models/Expense";
 
 const expenseSchema = z.object({
-  categoryId: z.string().trim().optional(),
+  categoryId: z
+    .string()
+    .trim()
+    .optional()
+    .refine((v) => !v || mongoose.Types.ObjectId.isValid(v), "Invalid category ID."),
   categoryName: z.string().trim().optional(),
   amount: z.coerce.number().positive(),
   expenseDate: z.string().optional(),
@@ -86,11 +91,11 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const expenseId = String(body.expenseId || "");
+    const expenseId = String(body.expenseId || "").trim();
     const reason = String(body.reason || "").trim();
-    if (!expenseId || reason.length < 3) {
+    if (!expenseId || !mongoose.Types.ObjectId.isValid(expenseId) || reason.length < 3) {
       return NextResponse.json(
-        { error: "expenseId and a reversal reason (min 3 chars) are required." },
+        { error: "Valid expenseId and a reversal reason (min 3 chars) are required." },
         { status: 400 }
       );
     }

@@ -6,6 +6,7 @@ import {
   formatMoney,
   ModuleHeader,
   QuickLinkBar,
+  SkeletonTableRows,
   StatusBadge,
 } from "@/components/business/modules/ui-helpers";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -127,8 +128,19 @@ export default function VerificationWorkspace({
       <QuickLinkBar links={LINKS} activeHref={`/app/verification/${mode}`} />
 
       {previewSig ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-md rounded-xl border bg-white p-6 space-y-4 text-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Digital Signature — ${previewSig.orderNumber}`}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setPreviewSig(null);
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPreviewSig(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-4"
+        >
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 space-y-4 text-xs shadow-md">
             <h3 className="font-display text-base font-bold text-[#0F294A]">
               Digital Signature — {previewSig.orderNumber}
             </h3>
@@ -147,8 +159,9 @@ export default function VerificationWorkspace({
             )}
             <button
               type="button"
+              autoFocus
               onClick={() => setPreviewSig(null)}
-              className="w-full rounded-lg bg-[#0F294A] py-2 font-semibold text-white"
+              className="w-full h-10 rounded-lg bg-[#0F294A] font-semibold text-white hover:bg-[#1E3A5F]"
             >
               Close
             </button>
@@ -171,11 +184,7 @@ export default function VerificationWorkspace({
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
-                    Loading verifications...
-                  </td>
-                </tr>
+                <SkeletonTableRows columns={6} rows={4} />
               ) : rows.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-slate-500">

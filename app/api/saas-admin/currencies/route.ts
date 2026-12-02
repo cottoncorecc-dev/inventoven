@@ -1,3 +1,4 @@
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiSaasAdmin } from "@/lib/auth/guards";
@@ -7,9 +8,12 @@ import { ActivityLog } from "@/models/ActivityLog";
 import { Currency } from "@/models/Currency";
 
 const currencyUpdateSchema = z.object({
-  code: z.enum(["PKR", "USD", "GBP", "SAR", "AED"]),
+  code: z.enum(["PKR", "USD", "EUR", "GBP", "SAR", "AED"]),
   exchangeRateFromPKR: z.number().positive(),
   isActive: z.boolean(),
+  supportedProviders: z
+    .array(z.enum(["stripe", "gopayfast", "manual_bank_transfer"]))
+    .optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -41,14 +45,19 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
+    const updateFields: Record<string, unknown> = {
+      exchangeRateFromPKR:
+        parsed.data.code === "PKR" ? 1 : parsed.data.exchangeRateFromPKR,
+      isActive: parsed.data.code === "PKR" ? true : parsed.data.isActive,
+    };
+    if (parsed.data.supportedProviders && parsed.data.supportedProviders.length > 0) {
+      updateFields.supportedProviders = parsed.data.supportedProviders;
+    }
+
     const updated = await Currency.findOneAndUpdate(
       { code: parsed.data.code },
       {
-        $set: {
-          exchangeRateFromPKR:
-            parsed.data.code === "PKR" ? 1 : parsed.data.exchangeRateFromPKR,
-          isActive: parsed.data.code === "PKR" ? true : parsed.data.isActive,
-        },
+        $set: updateFields,
       },
       { new: true }
     );
@@ -66,6 +75,9 @@ export async function PATCH(req: NextRequest) {
       resourceId: updated.code,
       details: { exchangeRateFromPKR: updated.exchangeRateFromPKR },
     });
+
+    revalidateTag("public-catalog", { expire: 0 });
+    revalidatePath("/", "layout");
 
     return NextResponse.json({ message: "Currency updated.", currency: updated });
   } catch (err) {

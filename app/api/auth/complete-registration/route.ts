@@ -18,7 +18,15 @@ const completeSchema = z.object({
     .trim()
     .min(2, "Business/company name must be at least 2 characters.")
     .max(140),
+  businessType: z.string().trim().max(100).optional(),
   phone: z.string().trim().min(7, "Phone number is required.").max(30),
+  country: z.string().trim().max(80).optional(),
+  defaultCurrency: z
+    .enum(["PKR", "USD", "EUR", "GBP", "AED", "SAR"])
+    .optional(),
+  address: z.string().trim().max(300).optional(),
+  selectedPlanCode: z.string().trim().max(60).optional(),
+  purchaseIntent: z.enum(["trial", "buy"]).optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -73,12 +81,21 @@ export async function POST(req: NextRequest) {
       await user.save();
     }
 
-    const { business, eligibleForFreeTrial } =
+    const isDirectBuy = parsed.data.purchaseIntent === "buy";
+    const selectedPlanCode = parsed.data.selectedPlanCode || "monthly_5000";
+
+    const { business, eligibleForFreeTrial, selectedPlan } =
       await provisionBusinessWorkspaceWithTrial({
         userId: user._id,
         email: user.email,
         businessName: parsed.data.businessName,
+        businessType: parsed.data.businessType,
         phone: parsed.data.phone,
+        country: parsed.data.country,
+        defaultCurrency: parsed.data.defaultCurrency,
+        address: parsed.data.address,
+        selectedPlanCode,
+        skipTrialActivation: isDirectBuy,
       });
 
     const token = await signSessionToken(
@@ -93,11 +110,20 @@ export async function POST(req: NextRequest) {
       true
     );
 
+    const checkoutParams = new URLSearchParams({
+      plan: selectedPlan?.code || selectedPlanCode,
+      currency: parsed.data.defaultCurrency || "PKR",
+    });
+
     const res = NextResponse.json({
-      message: eligibleForFreeTrial
+      message: isDirectBuy
+        ? "Business workspace created. Redirecting to checkout."
+        : eligibleForFreeTrial
         ? "Business workspace created and 7-day free trial activated."
         : "Business workspace created.",
-      redirectTo: "/app/dashboard",
+      redirectTo: isDirectBuy
+        ? `/checkout?${checkoutParams.toString()}`
+        : "/app/dashboard",
     });
     setSessionCookieOnResponse(res, token, true, req);
     return res;

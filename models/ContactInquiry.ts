@@ -3,6 +3,8 @@ import mongoose, { Schema, type Document, type Model } from "mongoose";
 export interface IContactInquiry extends Document {
   name: string;
   email: string;
+  phone?: string;
+  businessName?: string;
   subject: string;
   message: string;
   status: "new" | "reviewed" | "resolved";
@@ -25,6 +27,16 @@ const ContactInquirySchema = new Schema<IContactInquiry>(
       lowercase: true,
       trim: true,
       index: true,
+    },
+    phone: {
+      type: String,
+      trim: true,
+      maxlength: 30,
+    },
+    businessName: {
+      type: String,
+      trim: true,
+      maxlength: 140,
     },
     subject: {
       type: String,

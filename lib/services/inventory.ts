@@ -13,6 +13,7 @@ import {
   withDbTransaction,
 } from "./transactions";
 import { logBusinessActivity } from "./rbac";
+import { escapeRegex } from "@/lib/utils/format";
 
 export interface ProductStockSummary {
   productId: string;
@@ -490,7 +491,7 @@ export async function checkAndNotifyLowStock(
       businessId,
       type: "low_stock",
       isRead: false,
-      message: { $regex: product.sku, $options: "i" },
+      message: { $regex: escapeRegex(product.sku), $options: "i" },
     })
       .session(session ?? null)
       .lean();

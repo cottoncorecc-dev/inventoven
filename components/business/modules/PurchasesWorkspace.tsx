@@ -7,6 +7,7 @@ import {
   ModuleHeader,
   PrintPreviewModal,
   QuickLinkBar,
+  SkeletonTableRows,
   StatusBadge,
 } from "@/components/business/modules/ui-helpers";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -450,36 +451,38 @@ export default function PurchasesWorkspace({
                 <p>Status: {viewPurchase.status.toUpperCase()}</p>
               </div>
             </div>
-            <table className="w-full text-left border border-slate-200">
-              <thead className="bg-slate-50">
-                <tr>
-                  <th className="p-2">Product</th>
-                  <th className="p-2">Batch #</th>
-                  <th className="p-2 text-right">Qty</th>
-                  <th className="p-2 text-right">Unit Cost</th>
-                  <th className="p-2 text-right">Landed Cost</th>
-                  <th className="p-2 text-right">Line Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {viewPurchase.items.map((it, idx) => (
-                  <tr key={idx}>
-                    <td className="p-2 font-semibold">{it.productName}</td>
-                    <td className="p-2 font-mono">{it.batchNumber || "Pending"}</td>
-                    <td className="p-2 text-right font-mono">{it.quantity}</td>
-                    <td className="p-2 text-right font-mono">
-                      {formatMoney(it.unitCost, currency)}
-                    </td>
-                    <td className="p-2 text-right font-mono">
-                      {formatMoney(it.landedUnitCost, currency)}
-                    </td>
-                    <td className="p-2 text-right font-mono font-semibold">
-                      {formatMoney(it.lineTotal, currency)}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border border-slate-200">
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th className="p-2">Product</th>
+                    <th className="p-2">Batch #</th>
+                    <th className="p-2 text-right">Qty</th>
+                    <th className="p-2 text-right">Unit Cost</th>
+                    <th className="p-2 text-right">Landed Cost</th>
+                    <th className="p-2 text-right">Line Total</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {viewPurchase.items.map((it, idx) => (
+                    <tr key={idx}>
+                      <td className="p-2 font-semibold">{it.productName}</td>
+                      <td className="p-2 font-mono">{it.batchNumber || "Pending"}</td>
+                      <td className="p-2 text-right font-mono">{it.quantity}</td>
+                      <td className="p-2 text-right font-mono">
+                        {formatMoney(it.unitCost, currency)}
+                      </td>
+                      <td className="p-2 text-right font-mono">
+                        {formatMoney(it.landedUnitCost, currency)}
+                      </td>
+                      <td className="p-2 text-right font-mono font-semibold">
+                        {formatMoney(it.lineTotal, currency)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <div className="flex justify-end">
               <div className="w-64 space-y-1">
                 <div className="flex justify-between">
@@ -512,17 +515,34 @@ export default function PurchasesWorkspace({
 
       {/* Receive PO Modal */}
       {receivingPo ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Receive Goods Against ${receivingPo.poNumber}`}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setReceivingPo(null);
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setReceivingPo(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-4"
+        >
           <form
             onSubmit={submitPoDelivery}
-            className="w-full max-w-xl rounded-xl border border-slate-200 bg-white p-6 space-y-4 text-xs"
+            className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 space-y-4 text-xs shadow-md"
           >
             <div className="flex items-center justify-between border-b pb-2">
               <h3 className="font-display text-base font-bold text-[#0F294A]">
                 Receive Goods Against {receivingPo.poNumber}
               </h3>
-              <button type="button" onClick={() => setReceivingPo(null)}>
-                <FiX className="h-5 w-5 text-slate-500" />
+              <button
+                type="button"
+                onClick={() => setReceivingPo(null)}
+                title="Close modal (Esc)"
+                aria-label="Close receive goods modal"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <FiX className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
             <div className="space-y-2">
@@ -650,36 +670,38 @@ export default function PurchasesWorkspace({
           </form>
 
           <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Supplier</th>
-                  <th className="px-4 py-3 font-semibold">Contact</th>
-                  <th className="px-4 py-3 font-semibold text-right">Payable</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {suppliers.map((s) => (
-                  <tr key={s.id}>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900">{s.name}</p>
-                      <p className="text-[11px] text-slate-500">{s.contactPerson || "—"}</p>
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">
-                      <p>{s.phone}</p>
-                      {s.email ? <p className="text-[11px]">{s.email}</p> : null}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono font-bold text-red-700">
-                      {formatMoney(s.currentPayable, currency)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={s.status} />
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Supplier</th>
+                    <th className="px-4 py-3 font-semibold">Contact</th>
+                    <th className="px-4 py-3 font-semibold text-right">Payable</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {suppliers.map((s) => (
+                    <tr key={s.id}>
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-slate-900">{s.name}</p>
+                        <p className="text-[11px] text-slate-500">{s.contactPerson || "—"}</p>
+                      </td>
+                      <td className="px-4 py-3 text-slate-600">
+                        <p>{s.phone}</p>
+                        {s.email ? <p className="text-[11px]">{s.email}</p> : null}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-bold text-red-700">
+                        {formatMoney(s.currentPayable, currency)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusBadge status={s.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -956,131 +978,131 @@ export default function PurchasesWorkspace({
       {/* PURCHASE ORDERS */}
       {mode === "orders" && (
         <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-              <tr>
-                <th className="px-4 py-3 font-semibold">PO #</th>
-                <th className="px-4 py-3 font-semibold">Supplier</th>
-                <th className="px-4 py-3 font-semibold">Date</th>
-                <th className="px-4 py-3 font-semibold text-right">Total</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {pos.map((po) => (
-                <tr key={po.id}>
-                  <td className="px-4 py-3 font-mono font-bold">{po.poNumber}</td>
-                  <td className="px-4 py-3 font-semibold">{po.supplierName}</td>
-                  <td className="px-4 py-3 text-slate-500">{formatDateShort(po.orderDate)}</td>
-                  <td className="px-4 py-3 text-right font-mono font-semibold">
-                    {formatMoney(po.totalAmount, currency)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge status={po.status} />
-                  </td>
-                  <td className="px-4 py-3 text-right space-x-1">
-                    {po.status === "confirmed" || po.status === "partial" ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const init: Record<string, string> = {};
-                          for (const it of po.items) {
-                            init[it.productId] = String(
-                              Math.max(0, it.orderedQty - it.receivedQty)
-                            );
-                          }
-                          setReceiveQtys(init);
-                          setReceivingPo(po);
-                        }}
-                        className="rounded bg-[#0F294A] px-2.5 py-1 text-[11px] font-semibold text-white"
-                      >
-                        Receive Goods
-                      </button>
-                    ) : null}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">PO #</th>
+                  <th className="px-4 py-3 font-semibold">Supplier</th>
+                  <th className="px-4 py-3 font-semibold">Date</th>
+                  <th className="px-4 py-3 font-semibold text-right">Total</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 font-semibold text-right">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {pos.map((po) => (
+                  <tr key={po.id}>
+                    <td className="px-4 py-3 font-mono font-bold">{po.poNumber}</td>
+                    <td className="px-4 py-3 font-semibold">{po.supplierName}</td>
+                    <td className="px-4 py-3 text-slate-500">{formatDateShort(po.orderDate)}</td>
+                    <td className="px-4 py-3 text-right font-mono font-semibold">
+                      {formatMoney(po.totalAmount, currency)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={po.status} />
+                    </td>
+                    <td className="px-4 py-3 text-right space-x-1">
+                      {po.status === "confirmed" || po.status === "partial" ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const init: Record<string, string> = {};
+                            for (const it of po.items) {
+                              init[it.productId] = String(
+                                Math.max(0, it.orderedQty - it.receivedQty)
+                              );
+                            }
+                            setReceiveQtys(init);
+                            setReceivingPo(po);
+                          }}
+                          className="rounded bg-[#0F294A] px-2.5 py-1 text-[11px] font-semibold text-white"
+                        >
+                          Receive Goods
+                        </button>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {/* PURCHASE HISTORY */}
       {mode === "history" && (
         <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Bill #</th>
-                <th className="px-4 py-3 font-semibold">Supplier</th>
-                <th className="px-4 py-3 font-semibold">Date</th>
-                <th className="px-4 py-3 font-semibold text-right">Total</th>
-                <th className="px-4 py-3 font-semibold text-right">Remaining</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
                 <tr>
-                  <td colSpan={7} className="px-4 py-6 text-center text-slate-500">
-                    Loading purchases...
-                  </td>
+                  <th className="px-4 py-3 font-semibold">Bill #</th>
+                  <th className="px-4 py-3 font-semibold">Supplier</th>
+                  <th className="px-4 py-3 font-semibold">Date</th>
+                  <th className="px-4 py-3 font-semibold text-right">Total</th>
+                  <th className="px-4 py-3 font-semibold text-right">Remaining</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 font-semibold text-right">Actions</th>
                 </tr>
-              ) : (
-                purchases.map((p) => (
-                  <tr key={p.id}>
-                    <td className="px-4 py-3 font-mono font-bold text-[#0F294A]">
-                      {p.invoiceNumber}
-                    </td>
-                    <td className="px-4 py-3 font-semibold">{p.supplierName}</td>
-                    <td className="px-4 py-3 text-slate-500">
-                      {formatDateShort(p.purchaseDate)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono font-semibold">
-                      {formatMoney(p.totalAmount, currency)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono text-red-700">
-                      {formatMoney(p.remainingPayable, currency)}
-                    </td>
-                    <td className="px-4 py-3 space-x-1">
-                      <StatusBadge status={p.status} />
-                      <StatusBadge status={p.paymentStatus} />
-                    </td>
-                    <td className="px-4 py-3 text-right space-x-1">
-                      <button
-                        type="button"
-                        onClick={() => setViewPurchase(p)}
-                        className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[11px] font-semibold text-[#1D4ED8]"
-                      >
-                        <FiEye className="h-3 w-3" />
-                        Bill
-                      </button>
-                      {p.status === "draft" ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => void confirmOrCancelPurchase(p.id, "confirm")}
-                            className="rounded bg-emerald-700 px-2 py-1 text-[11px] font-semibold text-white"
-                          >
-                            Confirm
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void confirmOrCancelPurchase(p.id, "cancel")}
-                            className="rounded border border-red-300 px-2 py-1 text-[11px] font-semibold text-red-700"
-                          >
-                            Cancel
-                          </button>
-                        </>
-                      ) : null}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {loading ? (
+                  <SkeletonTableRows columns={7} rows={5} />
+                ) : (
+                  purchases.map((p) => (
+                    <tr key={p.id}>
+                      <td className="px-4 py-3 font-mono font-bold text-[#0F294A]">
+                        {p.invoiceNumber}
+                      </td>
+                      <td className="px-4 py-3 font-semibold">{p.supplierName}</td>
+                      <td className="px-4 py-3 text-slate-500">
+                        {formatDateShort(p.purchaseDate)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-semibold">
+                        {formatMoney(p.totalAmount, currency)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono text-red-700">
+                        {formatMoney(p.remainingPayable, currency)}
+                      </td>
+                      <td className="px-4 py-3 space-x-1">
+                        <StatusBadge status={p.status} />
+                        <StatusBadge status={p.paymentStatus} />
+                      </td>
+                      <td className="px-4 py-3 text-right space-x-1">
+                        <button
+                          type="button"
+                          onClick={() => setViewPurchase(p)}
+                          className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[11px] font-semibold text-[#1D4ED8]"
+                        >
+                          <FiEye className="h-3 w-3" />
+                          Bill
+                        </button>
+                        {p.status === "draft" ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => void confirmOrCancelPurchase(p.id, "confirm")}
+                              className="rounded bg-emerald-700 px-2 py-1 text-[11px] font-semibold text-white"
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void confirmOrCancelPurchase(p.id, "cancel")}
+                              className="rounded border border-red-300 px-2 py-1 text-[11px] font-semibold text-red-700"
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : null}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -1178,30 +1200,32 @@ export default function PurchasesWorkspace({
           </form>
 
           <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Receipt #</th>
-                  <th className="px-4 py-3 font-semibold">Supplier</th>
-                  <th className="px-4 py-3 font-semibold">Method / Date</th>
-                  <th className="px-4 py-3 font-semibold text-right">Amount</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {payments.map((p) => (
-                  <tr key={p.id}>
-                    <td className="px-4 py-3 font-mono font-bold">{p.receiptNumber}</td>
-                    <td className="px-4 py-3 font-semibold">{p.supplierName}</td>
-                    <td className="px-4 py-3 text-slate-500">
-                      {p.paymentMethod} · {formatDateShort(p.paymentDate)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono font-bold text-[#0F294A]">
-                      {formatMoney(p.amount, currency)}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Receipt #</th>
+                    <th className="px-4 py-3 font-semibold">Supplier</th>
+                    <th className="px-4 py-3 font-semibold">Method / Date</th>
+                    <th className="px-4 py-3 font-semibold text-right">Amount</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {payments.map((p) => (
+                    <tr key={p.id}>
+                      <td className="px-4 py-3 font-mono font-bold">{p.receiptNumber}</td>
+                      <td className="px-4 py-3 font-semibold">{p.supplierName}</td>
+                      <td className="px-4 py-3 text-slate-500">
+                        {p.paymentMethod} · {formatDateShort(p.paymentDate)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-bold text-[#0F294A]">
+                        {formatMoney(p.amount, currency)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -1226,48 +1250,50 @@ export default function PurchasesWorkspace({
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Date</th>
-                  <th className="px-4 py-3 font-semibold">Reference</th>
-                  <th className="px-4 py-3 font-semibold">Description</th>
-                  <th className="px-4 py-3 font-semibold text-right">Debit (Paid)</th>
-                  <th className="px-4 py-3 font-semibold text-right">Credit (Billed)</th>
-                  <th className="px-4 py-3 font-semibold text-right">Running Payable</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {ledgerEntries.length === 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b text-slate-600 uppercase">
                   <tr>
-                    <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
-                      Select a supplier to view chronological ledger entries.
-                    </td>
+                    <th className="px-4 py-3 font-semibold">Date</th>
+                    <th className="px-4 py-3 font-semibold">Reference</th>
+                    <th className="px-4 py-3 font-semibold">Description</th>
+                    <th className="px-4 py-3 font-semibold text-right">Debit (Paid)</th>
+                    <th className="px-4 py-3 font-semibold text-right">Credit (Billed)</th>
+                    <th className="px-4 py-3 font-semibold text-right">Running Payable</th>
                   </tr>
-                ) : (
-                  ledgerEntries.map((l) => (
-                    <tr key={l.id}>
-                      <td className="px-4 py-3 text-slate-500">
-                        {formatDateShort(l.entryDate)}
-                      </td>
-                      <td className="px-4 py-3 font-mono font-semibold">
-                        {l.referenceNumber || "—"}
-                      </td>
-                      <td className="px-4 py-3">{l.description}</td>
-                      <td className="px-4 py-3 text-right font-mono text-emerald-700">
-                        {l.debit > 0 ? formatMoney(l.debit, currency) : "—"}
-                      </td>
-                      <td className="px-4 py-3 text-right font-mono text-red-700">
-                        {l.credit > 0 ? formatMoney(l.credit, currency) : "—"}
-                      </td>
-                      <td className="px-4 py-3 text-right font-mono font-bold text-[#0F294A]">
-                        {formatMoney(l.runningBalance, currency)}
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {ledgerEntries.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
+                        Select a supplier to view chronological ledger entries.
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : (
+                    ledgerEntries.map((l) => (
+                      <tr key={l.id}>
+                        <td className="px-4 py-3 text-slate-500">
+                          {formatDateShort(l.entryDate)}
+                        </td>
+                        <td className="px-4 py-3 font-mono font-semibold">
+                          {l.referenceNumber || "—"}
+                        </td>
+                        <td className="px-4 py-3">{l.description}</td>
+                        <td className="px-4 py-3 text-right font-mono text-emerald-700">
+                          {l.debit > 0 ? formatMoney(l.debit, currency) : "—"}
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono text-red-700">
+                          {l.credit > 0 ? formatMoney(l.credit, currency) : "—"}
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono font-bold text-[#0F294A]">
+                          {formatMoney(l.runningBalance, currency)}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

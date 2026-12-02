@@ -4,6 +4,7 @@ import type { CurrencyCode } from "@/types";
 export interface IBusiness extends Document {
   name: string;
   slug: string;
+  businessType?: string;
   ownerId: mongoose.Types.ObjectId;
   email: string;
   phone?: string;
@@ -47,6 +48,12 @@ const BusinessSchema = new Schema<IBusiness>(
       trim: true,
       index: true,
     },
+    businessType: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: "Wholesale Distribution",
+    },
     ownerId: {
       type: Schema.Types.ObjectId,
       ref: "User",
@@ -83,7 +90,7 @@ const BusinessSchema = new Schema<IBusiness>(
     },
     defaultCurrency: {
       type: String,
-      enum: ["PKR", "USD", "GBP", "SAR", "AED"],
+      enum: ["PKR", "USD", "EUR", "GBP", "AED", "SAR"],
       default: "PKR",
     },
     status: {

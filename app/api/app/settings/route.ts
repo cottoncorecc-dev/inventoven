@@ -58,14 +58,23 @@ export async function PATCH(req: NextRequest) {
       const user = await User.findById(ctx.user._id);
       if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
 
-      if (body.fullName) user.fullName = String(body.fullName).trim();
+      if (body.fullName !== undefined) {
+        const trimmedName = String(body.fullName).trim();
+        if (trimmedName.length < 2 || trimmedName.length > 120) {
+          return NextResponse.json(
+            { error: "Full name must be between 2 and 120 characters." },
+            { status: 400 }
+          );
+        }
+        user.fullName = trimmedName;
+      }
       if (body.phone !== undefined) user.phone = String(body.phone).trim() || undefined;
 
       if (body.newPassword) {
         const newPw = String(body.newPassword);
-        if (newPw.length < 8) {
+        if (newPw.length < 8 || newPw.length > 128) {
           return NextResponse.json(
-            { error: "New password must be at least 8 characters." },
+            { error: "New password must be between 8 and 128 characters." },
             { status: 400 }
           );
         }
@@ -107,13 +116,25 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "Business not found." }, { status: 404 });
     }
 
-    if (body.name) business.name = String(body.name).trim();
+    if (body.name !== undefined) {
+      const trimmedBizName = String(body.name).trim();
+      if (trimmedBizName.length < 2 || trimmedBizName.length > 160) {
+        return NextResponse.json(
+          { error: "Business name must be between 2 and 160 characters." },
+          { status: 400 }
+        );
+      }
+      business.name = trimmedBizName;
+    }
     if (body.email) business.email = String(body.email).trim().toLowerCase();
     if (body.phone !== undefined) business.phone = String(body.phone).trim();
     if (body.address !== undefined) business.address = String(body.address).trim();
     if (body.city !== undefined) business.city = String(body.city).trim();
     if (body.country !== undefined) business.country = String(body.country).trim();
-    if (body.defaultCurrency && ["PKR", "USD", "GBP", "SAR", "AED"].includes(body.defaultCurrency)) {
+    if (
+      body.defaultCurrency &&
+      ["PKR", "USD", "EUR", "GBP", "SAR", "AED"].includes(body.defaultCurrency)
+    ) {
       business.defaultCurrency = body.defaultCurrency;
     }
     if (body.invoicePrefix) {

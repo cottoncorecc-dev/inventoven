@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
@@ -8,8 +9,13 @@ import { Product } from "@/models/Product";
 import { PurchaseOrder } from "@/models/PurchaseOrder";
 import { Supplier } from "@/models/Supplier";
 
+const objectIdString = z
+  .string()
+  .trim()
+  .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid ID format.");
+
 const createPoSchema = z.object({
-  supplierId: z.string().trim().min(12),
+  supplierId: objectIdString,
   orderDate: z.string().optional(),
   expectedDate: z.string().optional(),
   shippingCost: z.coerce.number().min(0).default(0),
@@ -19,7 +25,7 @@ const createPoSchema = z.object({
   items: z
     .array(
       z.object({
-        productId: z.string().trim().min(12),
+        productId: objectIdString,
         orderedQty: z.coerce.number().positive(),
         unitCost: z.coerce.number().min(0),
         discount: z.coerce.number().min(0).default(0),
@@ -162,24 +168,40 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const purchaseOrderId = String(body.purchaseOrderId || "");
-    const action = String(body.action || "");
-    if (!purchaseOrderId || !action) {
+    const purchaseOrderId = String(body.purchaseOrderId || "").trim();
+    const action = String(body.action || "").trim();
+    if (!purchaseOrderId || !action || !mongoose.Types.ObjectId.isValid(purchaseOrderId)) {
       return NextResponse.json(
-        { error: "purchaseOrderId and action are required." },
+        { error: "Valid purchaseOrderId and action are required." },
         { status: 400 }
       );
     }
 
     if (action === "receive") {
       const deliveries = Array.isArray(body.deliveries) ? body.deliveries : [];
+      const shippingCost = Number(body.shippingCost ?? 0);
+      const otherCosts = Number(body.otherCosts ?? 0);
+      const paidAmount = Number(body.paidAmount ?? 0);
+      if (
+        !Number.isFinite(shippingCost) ||
+        shippingCost < 0 ||
+        !Number.isFinite(otherCosts) ||
+        otherCosts < 0 ||
+        !Number.isFinite(paidAmount) ||
+        paidAmount < 0
+      ) {
+        return NextResponse.json(
+          { error: "Shipping, other costs, and paid amount must be valid non-negative numbers." },
+          { status: 400 }
+        );
+      }
       const purchase = await receivePurchaseOrderDelivery({
         businessId: bId,
         purchaseOrderId,
         deliveries,
-        shippingCost: Number(body.shippingCost ?? 0),
-        otherCosts: Number(body.otherCosts ?? 0),
-        paidAmount: Number(body.paidAmount ?? 0),
+        shippingCost,
+        otherCosts,
+        paidAmount,
         paymentMethod: body.paymentMethod ?? "credit",
         notes: body.notes,
         userId: ctx.user._id,

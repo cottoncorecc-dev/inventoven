@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { connectDB, isDatabaseConfigured } from "@/lib/db/mongodb";
@@ -11,7 +12,10 @@ import { Business } from "@/models/Business";
 import { BusinessMembership } from "@/models/BusinessMembership";
 
 const switchSchema = z.object({
-  businessId: z.string().trim().min(12),
+  businessId: z
+    .string()
+    .trim()
+    .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid workspace ID."),
 });
 
 export async function POST(req: NextRequest) {

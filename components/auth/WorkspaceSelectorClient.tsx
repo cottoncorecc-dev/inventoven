@@ -56,15 +56,15 @@ export function WorkspaceSelectorClient({
   };
 
   return (
-    <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-5">
+    <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-6 shadow-xs">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
           Multi-Workspace Account
         </p>
-        <h1 className="mt-1 font-display text-2xl font-bold text-[#0F294A]">
+        <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F294A]">
           Select Business Workspace
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-slate-600">
           Choose which INVENTOVEN business workspace you want to open.
         </p>
       </div>

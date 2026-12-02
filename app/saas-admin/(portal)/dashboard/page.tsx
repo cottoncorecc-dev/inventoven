@@ -286,25 +286,25 @@ export default async function SaasAdminDashboardPage({
           type="date"
           name="from"
           defaultValue={fromParam}
-          className="rounded border border-slate-300 px-2.5 py-1.5"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-slate-900 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 transition-colors"
         />
-        <span>to</span>
+        <span className="text-slate-500">to</span>
         <input
           type="date"
           name="to"
           defaultValue={toParam}
-          className="rounded border border-slate-300 px-2.5 py-1.5"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-slate-900 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 transition-colors"
         />
         <button
           type="submit"
-          className="rounded bg-[#0F294A] px-3 py-1.5 font-semibold text-white hover:bg-[#1E3A5F]"
+          className="rounded-lg bg-[#0F294A] px-3.5 py-1.5 font-semibold text-white hover:bg-[#1E3A5F] transition-colors"
         >
           Apply
         </button>
         {(fromParam || toParam) ? (
           <Link
             href="/saas-admin/dashboard"
-            className="rounded border border-slate-300 px-3 py-1.5 font-semibold text-slate-700"
+            className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
           >
             Reset
           </Link>
@@ -327,7 +327,7 @@ export default async function SaasAdminDashboardPage({
           return (
             <div
               key={card.label}
-              className="rounded-xl border border-slate-200 bg-white p-5"
+              className="rounded-xl border border-slate-200 bg-white p-5 hover:border-slate-300 transition-colors"
             >
               <div className="flex items-center justify-between">
                 <p className="text-xs font-medium text-slate-500">{card.label}</p>
@@ -431,7 +431,7 @@ export default async function SaasAdminDashboardPage({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 font-semibold uppercase text-slate-600">
+              <thead className="bg-slate-50/90 font-semibold uppercase text-slate-600 border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-3">Plan</th>
                   <th className="px-6 py-3">Reference</th>
@@ -442,17 +442,17 @@ export default async function SaasAdminDashboardPage({
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {pendingManualApprovals.map((p) => (
-                  <tr key={p.id}>
+                  <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="px-6 py-3.5 font-medium text-slate-900">
                       {p.planName}
                     </td>
-                    <td className="px-6 py-3.5 font-mono text-slate-700">
+                    <td className="px-6 py-3.5 font-mono text-slate-700 tabular-nums">
                       {p.reference}
                     </td>
                     <td className="px-6 py-3.5 font-mono text-slate-900 tabular-nums">
                       {p.amount}
                     </td>
-                    <td className="px-6 py-3.5 text-slate-500">{p.createdAt}</td>
+                    <td className="px-6 py-3.5 text-slate-500 tabular-nums">{p.createdAt}</td>
                     <td className="px-6 py-3.5">
                       <ManualPaymentActions
                         paymentId={p.id}
@@ -488,7 +488,7 @@ export default async function SaasAdminDashboardPage({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 font-semibold uppercase text-slate-600">
+                <thead className="bg-slate-50/90 font-semibold uppercase text-slate-600 border-b border-slate-200">
                   <tr>
                     <th className="px-5 py-3">Business</th>
                     <th className="px-5 py-3">Email</th>
@@ -498,7 +498,7 @@ export default async function SaasAdminDashboardPage({
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {recentRegistrations.map((b) => (
-                    <tr key={b.id}>
+                    <tr key={b.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-5 py-3 font-medium text-slate-900">
                         {b.name}
                       </td>
@@ -506,7 +506,7 @@ export default async function SaasAdminDashboardPage({
                       <td className="px-5 py-3 capitalize text-slate-700">
                         {b.status}
                       </td>
-                      <td className="px-5 py-3 text-slate-500">{b.createdAt}</td>
+                      <td className="px-5 py-3 text-slate-500 tabular-nums">{b.createdAt}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -534,7 +534,7 @@ export default async function SaasAdminDashboardPage({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 font-semibold uppercase text-slate-600">
+                <thead className="bg-slate-50/90 font-semibold uppercase text-slate-600 border-b border-slate-200">
                   <tr>
                     <th className="px-5 py-3">Plan</th>
                     <th className="px-5 py-3">Provider</th>
@@ -544,7 +544,7 @@ export default async function SaasAdminDashboardPage({
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {recentPayments.map((p) => (
-                    <tr key={p.id}>
+                    <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-5 py-3 font-medium text-slate-900">
                         {p.planName}
                       </td>

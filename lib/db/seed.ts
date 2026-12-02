@@ -16,8 +16,11 @@ import { User } from "@/models/User";
 
 let seedPromise: Promise<void> | null = null;
 
-export const DEFAULT_SAAS_ADMIN_EMAIL = "admin@devntomsolutions.com";
-export const DEFAULT_DEMO_PRODUCT_EMAIL = "owner@inventoven-demo.com";
+const DEPRECATED_PLAN_CODES = [
+  "lifetime_40000",
+  "lifetime_70000",
+  "lifetime_120000",
+];
 
 export async function ensureBaseCatalogSeeded(): Promise<void> {
   if (!isDatabaseConfigured()) return;
@@ -26,31 +29,33 @@ export async function ensureBaseCatalogSeeded(): Promise<void> {
   seedPromise = (async () => {
     await connectDB();
 
-    // 1. Seed supported currencies idempotently
+    // 1. Seed & sync all 6 supported currencies (PKR, USD, EUR, GBP, AED, SAR)
     for (const c of DEFAULT_CURRENCIES) {
-      await Currency.updateOne(
-        { code: c.code },
-        {
-          $setOnInsert: {
-            code: c.code,
-            name: c.name,
-            symbol: c.symbol,
-            exchangeRateFromPKR: c.exchangeRateFromPKR,
-            isDefault: c.isDefault,
-            isActive: c.isActive,
-            supportedProviders: c.supportedProviders,
-          },
-        },
-        { upsert: true }
-      );
+      const existingCurrency = await Currency.findOne({ code: c.code }).lean();
+      if (!existingCurrency) {
+        await Currency.create({
+          code: c.code,
+          name: c.name,
+          symbol: c.symbol,
+          exchangeRateFromPKR: c.exchangeRateFromPKR,
+          isDefault: c.isDefault,
+          isActive: c.isActive,
+          supportedProviders: c.supportedProviders,
+        });
+      } else {
+        // Ensure gateway currency support matches configured settlement rules
+        const currProviders = (existingCurrency.supportedProviders || []).join(",");
+        const targetProviders = c.supportedProviders.join(",");
+        if (currProviders !== targetProviders) {
+          await Currency.updateOne(
+            { _id: existingCurrency._id },
+            { $set: { supportedProviders: c.supportedProviders } }
+          );
+        }
+      }
     }
 
-    // 2. Seed & synchronize the 4 canonical plans idempotently
-    const LEGACY_PLACEHOLDER_PREFIXES = [
-      "Standard monthly subscription managed via SaaS Admin.",
-      "One-time lifetime plan option",
-    ];
-
+    // 2. Seed & synchronize the 4 canonical plans (Monthly, Yearly, Lifetime Standard, Lifetime Premium)
     for (const p of DEFAULT_PLANS) {
       const existing = await Plan.findOne({ code: p.code }).lean();
       if (!existing) {
@@ -60,41 +65,42 @@ export async function ensureBaseCatalogSeeded(): Promise<void> {
           billingType: p.billingType,
           baseCurrency: p.baseCurrency,
           basePrice: p.basePrice,
+          discountPercent: p.discountPercent ?? 0,
+          discountLabel: p.discountLabel ?? "",
           description: p.description,
           features: p.features,
           limits: p.limits,
           sortOrder: p.sortOrder,
           isActive: p.isActive,
         });
-      } else {
-        const isLegacyPlaceholder = LEGACY_PLACEHOLDER_PREFIXES.some((prefix) =>
-          (existing.description || "").startsWith(prefix)
+      } else if (
+        p.code === "monthly_5000" &&
+        (existing.description?.includes("Standard monthly subscription") ||
+          existing.name === "Monthly Subscription")
+      ) {
+        await Plan.updateOne(
+          { _id: existing._id },
+          {
+            $set: {
+              name: p.name,
+              billingType: p.billingType,
+              basePrice: p.basePrice,
+              description: p.description,
+              features: p.features,
+              limits: p.limits,
+              sortOrder: p.sortOrder,
+              isActive: true,
+            },
+          }
         );
-        const missingNumericLimits = existing.limits?.maxUsers === undefined;
-        if (isLegacyPlaceholder || missingNumericLimits) {
-          await Plan.updateOne(
-            { _id: existing._id },
-            {
-              $set: isLegacyPlaceholder
-                ? {
-                    name: p.name,
-                    billingType: p.billingType,
-                    baseCurrency: p.baseCurrency,
-                    basePrice: p.basePrice,
-                    description: p.description,
-                    features: p.features,
-                    limits: p.limits,
-                    sortOrder: p.sortOrder,
-                  }
-                : {
-                    limits: { ...p.limits, ...(existing.limits || {}) },
-                    sortOrder: existing.sortOrder || p.sortOrder,
-                  },
-            }
-          );
-        }
       }
     }
+
+    // Hide legacy 3-tier seed codes from public pricing once migrated cleanly
+    await Plan.updateMany(
+      { code: { $in: DEPRECATED_PLAN_CODES }, isActive: true },
+      { $set: { isActive: false } }
+    );
 
     // 3. Seed SaaS Admin Roles idempotently
     const defaultRoles = [
@@ -108,7 +114,7 @@ export async function ensureBaseCatalogSeeded(): Promise<void> {
       {
         name: "Billing Reviewer",
         slug: "billing_reviewer",
-        description: "Verify manual bank transfers, payments, and subscription states.",
+        description: "Verify manual bank/wallet transfers, payments, and subscription states.",
         permissions: ["payments:read", "payments:review", "subscriptions:read"],
         isSystem: true,
       },
@@ -149,6 +155,7 @@ export async function ensureBaseCatalogSeeded(): Promise<void> {
           productName: "INVENTOVEN",
           companyName: "Devntom Solutions",
           supportEmail: "support@devntomsolutions.com",
+          salesEmail: "sales@devntomsolutions.com",
           websiteUrl: "https://inventoven.devntomsolutions.com",
         },
       },
@@ -162,21 +169,18 @@ export async function ensureBaseCatalogSeeded(): Promise<void> {
       );
     }
 
-    // 5. Initial SaaS Super Admin (env override or first-run default when no SaaS admin exists)
+    // 5. Initial SaaS Super Admin (only when configured via environment variables; otherwise first-run setup is unlocked at /saas-admin/login)
     const envAdminEmail = process.env.SAAS_ADMIN_EMAIL?.trim().toLowerCase();
     const envAdminPass = process.env.SAAS_ADMIN_PASSWORD?.trim();
-    const adminEmail = envAdminEmail || DEFAULT_SAAS_ADMIN_EMAIL;
-    const adminPass = envAdminPass || "Admin@Inventoven2026!";
 
-    const saasAdminCount = await User.countDocuments({ systemRole: "saas_admin" });
-    if (saasAdminCount === 0 || (envAdminEmail && envAdminPass)) {
+    if (envAdminEmail && envAdminPass) {
       const superRole = await AdminRole.findOne({ slug: "super_admin" }).lean();
-      const existingAdmin = await User.findOne({ email: adminEmail }).lean();
+      const existingAdmin = await User.findOne({ email: envAdminEmail }).lean();
       if (!existingAdmin) {
-        const passwordHash = await hashPassword(adminPass);
+        const passwordHash = await hashPassword(envAdminPass);
         await User.create({
           fullName: "Devntom Super Admin",
-          email: adminEmail,
+          email: envAdminEmail,
           passwordHash,
           authProvider: "credentials",
           emailVerified: true,
@@ -187,20 +191,17 @@ export async function ensureBaseCatalogSeeded(): Promise<void> {
       }
     }
 
-    // 6. Initial Product Login User (Business Owner + Active 7-day Trial Workspace)
+    // 6. Optional Demo Product Login User (only when explicitly configured via environment variables)
     const envCustomerEmail = process.env.DEMO_PRODUCT_EMAIL?.trim().toLowerCase();
     const envCustomerPass = process.env.DEMO_PRODUCT_PASSWORD?.trim();
-    const customerEmail = envCustomerEmail || DEFAULT_DEMO_PRODUCT_EMAIL;
-    const customerPass = envCustomerPass || "Owner@Inventoven2026!";
 
-    const customerCount = await User.countDocuments({ systemRole: "customer" });
-    if (customerCount === 0 || (envCustomerEmail && envCustomerPass)) {
-      const existingCustomer = await User.findOne({ email: customerEmail }).lean();
+    if (envCustomerEmail && envCustomerPass) {
+      const existingCustomer = await User.findOne({ email: envCustomerEmail }).lean();
       if (!existingCustomer) {
-        const passwordHash = await hashPassword(customerPass);
+        const passwordHash = await hashPassword(envCustomerPass);
         const ownerUser = await User.create({
           fullName: "Tariq Mahmood",
-          email: customerEmail,
+          email: envCustomerEmail,
           phone: "+92 300 1234567",
           passwordHash,
           authProvider: "credentials",
@@ -211,7 +212,7 @@ export async function ensureBaseCatalogSeeded(): Promise<void> {
 
         const { business } = await provisionBusinessWorkspaceWithTrial({
           userId: ownerUser._id,
-          email: customerEmail,
+          email: envCustomerEmail,
           businessName: "Al-Noor Wholesale Traders",
           phone: "+92 300 1234567",
         });

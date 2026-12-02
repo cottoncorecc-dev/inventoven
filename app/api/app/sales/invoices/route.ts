@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
 import { BatchAllocation } from "@/models/BatchAllocation";
@@ -13,6 +14,9 @@ export async function GET(req: NextRequest) {
   const paymentStatus = req.nextUrl.searchParams.get("paymentStatus")?.trim();
 
   if (invoiceId) {
+    if (!mongoose.Types.ObjectId.isValid(invoiceId)) {
+      return NextResponse.json({ error: "Invalid invoice ID." }, { status: 400 });
+    }
     const invoice = await SalesInvoice.findOne({ _id: invoiceId, businessId: bId })
       .populate("customerId", "shopName ownerName phone address area currentBalance")
       .lean();

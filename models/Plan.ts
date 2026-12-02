@@ -4,9 +4,11 @@ import type { CurrencyCode } from "@/types";
 export interface IPlan extends Document {
   code: string;
   name: string;
-  billingType: "monthly" | "lifetime";
+  billingType: "monthly" | "yearly" | "lifetime";
   baseCurrency: CurrencyCode;
   basePrice: number;
+  discountPercent?: number;
+  discountLabel?: string;
   currencyOverrides: Map<string, number>;
   description: string;
   features: string[];
@@ -42,19 +44,30 @@ const PlanSchema = new Schema<IPlan>(
     },
     billingType: {
       type: String,
-      enum: ["monthly", "lifetime"],
+      enum: ["monthly", "yearly", "lifetime"],
       required: true,
       index: true,
     },
     baseCurrency: {
       type: String,
-      enum: ["PKR", "USD", "GBP", "SAR", "AED"],
+      enum: ["PKR", "USD", "EUR", "GBP", "AED", "SAR"],
       default: "PKR",
     },
     basePrice: {
       type: Number,
       required: true,
       min: 0,
+    },
+    discountPercent: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 95,
+    },
+    discountLabel: {
+      type: String,
+      trim: true,
+      default: "",
     },
     currencyOverrides: {
       type: Map,

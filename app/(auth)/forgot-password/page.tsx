@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { FiAlertCircle, FiCheckCircle, FiMail } from "react-icons/fi";
+import { FiAlertCircle, FiCheckCircle, FiLoader, FiMail } from "react-icons/fi";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export default function ForgotPasswordPage() {
@@ -54,15 +54,15 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
+    <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
           Account Recovery
         </p>
-        <h1 className="mt-1 font-display text-2xl font-bold text-[#0F294A]">
+        <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F294A]">
           Reset Your Password
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-slate-600">
           Enter your registered email address to request a secure password reset token.
         </p>
       </div>
@@ -72,7 +72,7 @@ export default function ForgotPasswordPage() {
           role="alert"
           className="mt-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-800"
         >
-          <FiAlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+          <FiAlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{errorMsg}</span>
         </div>
       ) : null}
@@ -80,14 +80,14 @@ export default function ForgotPasswordPage() {
       {successMsg ? (
         <div
           role="status"
-          className="mt-5 flex items-start gap-2.5 rounded-lg border border-green-200 bg-green-50 p-3.5 text-sm text-green-800"
+          className="mt-5 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800"
         >
-          <FiCheckCircle className="h-4 w-4 shrink-0 mt-0.5" />
+          <FiCheckCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{successMsg}</span>
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
         <div>
           <label
             htmlFor="recovery-email"
@@ -98,21 +98,26 @@ export default function ForgotPasswordPage() {
           <input
             id="recovery-email"
             type="email"
+            autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
             disabled={submitting}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
+            className="h-10.5 w-full rounded-lg border border-slate-300 bg-white px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 transition-colors"
           />
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E3A5F] disabled:opacity-60 transition-colors"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-4 text-sm font-semibold text-white hover:bg-[#1E3A5F] disabled:opacity-60 transition-colors"
         >
-          <FiMail className="h-4 w-4" />
+          {submitting ? (
+            <FiLoader className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <FiMail className="h-4 w-4" aria-hidden="true" />
+          )}
           <span>{submitting ? "Generating Token..." : "Request Reset Token"}</span>
         </button>
       </form>
@@ -121,7 +126,7 @@ export default function ForgotPasswordPage() {
         Remembered your password?{" "}
         <Link
           href="/login"
-          className="font-semibold text-[#1D4ED8] hover:text-[#0F294A]"
+          className="font-semibold text-[#1D4ED8] hover:text-[#0F294A] transition-colors"
         >
           Back to Customer Login
         </Link>

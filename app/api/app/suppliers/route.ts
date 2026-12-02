@@ -1,8 +1,10 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
 import { logBusinessActivity } from "@/lib/services/rbac";
 import { roundMoney, withDbTransaction } from "@/lib/services/transactions";
+import { escapeRegex } from "@/lib/utils/format";
 import { Purchase } from "@/models/Purchase";
 import { Supplier } from "@/models/Supplier";
 import { SupplierLedgerEntry } from "@/models/SupplierLedgerEntry";
@@ -30,6 +32,9 @@ export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams.get("q")?.trim();
 
   if (supplierId) {
+    if (!mongoose.Types.ObjectId.isValid(supplierId)) {
+      return NextResponse.json({ error: "Invalid supplier ID." }, { status: 400 });
+    }
     const supplier = await Supplier.findOne({ _id: supplierId, businessId: bId }).lean();
     if (!supplier) {
       return NextResponse.json({ error: "Supplier not found." }, { status: 404 });
@@ -56,10 +61,11 @@ export async function GET(req: NextRequest) {
 
   const filter: Record<string, unknown> = { businessId: bId };
   if (q) {
+    const safeQ = escapeRegex(q);
     filter.$or = [
-      { name: { $regex: q, $options: "i" } },
-      { contactPerson: { $regex: q, $options: "i" } },
-      { phone: { $regex: q, $options: "i" } },
+      { name: { $regex: safeQ, $options: "i" } },
+      { contactPerson: { $regex: safeQ, $options: "i" } },
+      { phone: { $regex: safeQ, $options: "i" } },
     ];
   }
 
@@ -169,8 +175,10 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const id = String(body.id || "");
-    if (!id) return NextResponse.json({ error: "Supplier ID required." }, { status: 400 });
+    const id = String(body.id || "").trim();
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Valid Supplier ID required." }, { status: 400 });
+    }
 
     const supplier = await Supplier.findOne({ _id: id, businessId: bId });
     if (!supplier) return NextResponse.json({ error: "Supplier not found." }, { status: 404 });

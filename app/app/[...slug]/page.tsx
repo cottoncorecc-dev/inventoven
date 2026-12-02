@@ -17,6 +17,7 @@ import ReportsWorkspace, {
 } from "@/components/business/modules/ReportsWorkspace";
 import UsersActivityWorkspace from "@/components/business/modules/UsersActivityWorkspace";
 import SettingsWorkspace from "@/components/business/modules/SettingsWorkspace";
+import SubscriptionBillingWorkspace from "@/components/business/modules/SubscriptionBillingWorkspace";
 import { BUSINESS_PAGE_REGISTRY } from "@/config/business-pages";
 import { requireCustomerContext } from "@/lib/auth/guards";
 import { connectDB } from "@/lib/db/mongodb";
@@ -268,6 +269,8 @@ function renderWorkspace(
       return <SettingsWorkspace mode="terms" />;
     case "settings/backup":
       return <SettingsWorkspace mode="backup" />;
+    case "settings/subscription":
+      return <SubscriptionBillingWorkspace />;
     case "settings/account":
       return <SettingsWorkspace mode="account" />;
 
@@ -322,7 +325,11 @@ export default async function BusinessSubPage({
     );
   }
 
-  if (!ctx.subscriptionStatus.hasActiveAccess && key !== "settings/account") {
+  if (
+    !ctx.subscriptionStatus.hasActiveAccess &&
+    key !== "settings/account" &&
+    key !== "settings/subscription"
+  ) {
     return (
       <div className="mx-auto max-w-2xl rounded-xl border border-red-200 bg-white p-8 space-y-4">
         <div className="flex items-center gap-3">
@@ -343,16 +350,16 @@ export default async function BusinessSubPage({
         </p>
         <div className="flex flex-wrap gap-3 pt-2">
           <Link
-            href="/pricing"
+            href="/app/settings/subscription"
             className="rounded-lg bg-[#0F294A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E3A5F]"
           >
-            Upgrade Plan
+            Manage Subscription &amp; Pay
           </Link>
           <Link
-            href="/app/settings/account"
+            href="/pricing"
             className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
           >
-            Account Settings
+            View Plans
           </Link>
         </div>
       </div>

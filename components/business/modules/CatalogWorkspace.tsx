@@ -5,6 +5,7 @@ import { FiPlus, FiTrash2 } from "react-icons/fi";
 import {
   ModuleHeader,
   QuickLinkBar,
+  SkeletonTableRows,
   StatusBadge,
 } from "@/components/business/modules/ui-helpers";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -310,25 +311,22 @@ export default function CatalogWorkspace({
           ) : null}
 
           <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Name</th>
-                  <th className="px-4 py-3 font-semibold">
-                    {mode === "units" ? "Short / Decimals" : "Code / Details"}
-                  </th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 font-semibold text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {loading ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase">
                   <tr>
-                    <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
-                      Loading...
-                    </td>
+                    <th className="px-4 py-3 font-semibold">Name</th>
+                    <th className="px-4 py-3 font-semibold">
+                      {mode === "units" ? "Short / Decimals" : "Code / Details"}
+                    </th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
+                    <th className="px-4 py-3 font-semibold text-right">Actions</th>
                   </tr>
-                ) : mode === "categories" ? (
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {loading ? (
+                    <SkeletonTableRows columns={4} rows={4} />
+                  ) : mode === "categories" ? (
                   categories.map((c) => (
                     <tr key={c.id}>
                       <td className="px-4 py-3 font-semibold text-slate-900">{c.name}</td>
@@ -417,6 +415,7 @@ export default function CatalogWorkspace({
                 )}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Unit Conversions Section */}

@@ -1,8 +1,10 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
 import { logBusinessActivity } from "@/lib/services/rbac";
 import { roundMoney, withDbTransaction } from "@/lib/services/transactions";
+import { escapeRegex } from "@/lib/utils/format";
 import { Customer } from "@/models/Customer";
 import { CustomerLedgerEntry } from "@/models/CustomerLedgerEntry";
 import { CustomerPayment } from "@/models/CustomerPayment";
@@ -37,6 +39,9 @@ export async function GET(req: NextRequest) {
   const onlyAssigned = req.nextUrl.searchParams.get("mine") === "true";
 
   if (customerId) {
+    if (!mongoose.Types.ObjectId.isValid(customerId)) {
+      return NextResponse.json({ error: "Invalid customer ID." }, { status: 400 });
+    }
     const customer = await Customer.findOne({ _id: customerId, businessId: bId })
       .populate("assignedSalesmanId", "fullName email")
       .lean();
@@ -83,11 +88,12 @@ export async function GET(req: NextRequest) {
     filter.assignedSalesmanId = ctx.user._id;
   }
   if (q) {
+    const safeQ = escapeRegex(q);
     filter.$or = [
-      { shopName: { $regex: q, $options: "i" } },
-      { ownerName: { $regex: q, $options: "i" } },
-      { phone: { $regex: q, $options: "i" } },
-      { area: { $regex: q, $options: "i" } },
+      { shopName: { $regex: safeQ, $options: "i" } },
+      { ownerName: { $regex: safeQ, $options: "i" } },
+      { phone: { $regex: safeQ, $options: "i" } },
+      { area: { $regex: safeQ, $options: "i" } },
     ];
   }
 
@@ -197,8 +203,12 @@ export async function POST(req: NextRequest) {
                   creditLimit: parsed.data.creditLimit,
                   paymentTermsDays: parsed.data.paymentTermsDays,
                   assignedSalesmanId:
-                    parsed.data.assignedSalesmanId ||
-                    (ctx.membership.role === "salesman" ? ctx.user._id : undefined),
+                    parsed.data.assignedSalesmanId &&
+                    mongoose.Types.ObjectId.isValid(parsed.data.assignedSalesmanId)
+                      ? parsed.data.assignedSalesmanId
+                      : ctx.membership.role === "salesman"
+                        ? ctx.user._id
+                        : undefined,
                   status: parsed.data.status,
                 },
               ],
@@ -280,8 +290,12 @@ export async function POST(req: NextRequest) {
             creditLimit: parsed.data.creditLimit,
             paymentTermsDays: parsed.data.paymentTermsDays,
             assignedSalesmanId:
-              parsed.data.assignedSalesmanId ||
-              (ctx.membership.role === "salesman" ? ctx.user._id : undefined),
+              parsed.data.assignedSalesmanId &&
+              mongoose.Types.ObjectId.isValid(parsed.data.assignedSalesmanId)
+                ? parsed.data.assignedSalesmanId
+                : ctx.membership.role === "salesman"
+                  ? ctx.user._id
+                  : undefined,
             notes: parsed.data.notes || undefined,
             status: parsed.data.status,
           },
@@ -348,8 +362,10 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const id = String(body.id || "");
-    if (!id) return NextResponse.json({ error: "Customer ID required." }, { status: 400 });
+    const id = String(body.id || "").trim();
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Valid Customer ID required." }, { status: 400 });
+    }
 
     const customer = await Customer.findOne({ _id: id, businessId: bId });
     if (!customer) return NextResponse.json({ error: "Customer not found." }, { status: 404 });
@@ -365,11 +381,29 @@ export async function PATCH(req: NextRequest) {
     if (body.address !== undefined)
       customer.address = String(body.address).trim() || undefined;
     if (body.area !== undefined) customer.area = String(body.area).trim() || undefined;
-    if (body.creditLimit !== undefined) customer.creditLimit = Number(body.creditLimit);
-    if (body.paymentTermsDays !== undefined)
-      customer.paymentTermsDays = Number(body.paymentTermsDays);
-    if (body.assignedSalesmanId !== undefined)
+    if (body.creditLimit !== undefined) {
+      const val = Number(body.creditLimit);
+      if (!Number.isFinite(val) || val < 0) {
+        return NextResponse.json({ error: "Invalid credit limit." }, { status: 400 });
+      }
+      customer.creditLimit = val;
+    }
+    if (body.paymentTermsDays !== undefined) {
+      const val = Number(body.paymentTermsDays);
+      if (!Number.isFinite(val) || val < 0) {
+        return NextResponse.json({ error: "Invalid payment terms days." }, { status: 400 });
+      }
+      customer.paymentTermsDays = val;
+    }
+    if (body.assignedSalesmanId !== undefined) {
+      if (
+        body.assignedSalesmanId &&
+        !mongoose.Types.ObjectId.isValid(String(body.assignedSalesmanId))
+      ) {
+        return NextResponse.json({ error: "Invalid salesman ID." }, { status: 400 });
+      }
       customer.assignedSalesmanId = body.assignedSalesmanId || undefined;
+    }
     if (body.notes !== undefined)
       customer.notes = String(body.notes).trim() || undefined;
     if (body.status && ["active", "inactive"].includes(body.status)) {

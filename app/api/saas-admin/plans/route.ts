@@ -1,3 +1,4 @@
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiSaasAdmin } from "@/lib/auth/guards";
@@ -9,8 +10,10 @@ import { Plan } from "@/models/Plan";
 const planSchema = z.object({
   code: z.string().trim().min(2).max(60),
   name: z.string().trim().min(2).max(80),
-  billingType: z.enum(["monthly", "lifetime"]),
+  billingType: z.enum(["monthly", "yearly", "lifetime"]),
   basePrice: z.coerce.number().min(0),
+  discountPercent: z.coerce.number().min(0).max(90).optional().default(0),
+  discountLabel: z.string().trim().max(80).optional().default(""),
   description: z.string().trim().max(400).optional().default(""),
   features: z.array(z.string().trim()).optional().default([]),
   limits: z
@@ -63,6 +66,8 @@ export async function POST(req: NextRequest) {
       billingType: parsed.data.billingType,
       baseCurrency: "PKR",
       basePrice: parsed.data.basePrice,
+      discountPercent: parsed.data.discountPercent,
+      discountLabel: parsed.data.discountLabel,
       description: parsed.data.description,
       features: parsed.data.features,
       isActive: parsed.data.isActive,
@@ -89,6 +94,9 @@ export async function POST(req: NextRequest) {
       resourceId: String(plan._id),
       details: { code: plan.code, basePrice: plan.basePrice },
     });
+
+    revalidateTag("public-catalog", { expire: 0 });
+    revalidatePath("/", "layout");
 
     return NextResponse.json({ message: "Plan saved.", plan });
   } catch (err) {

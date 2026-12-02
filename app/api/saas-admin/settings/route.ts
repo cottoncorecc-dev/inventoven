@@ -1,3 +1,4 @@
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { DEFAULT_BANK_DETAILS } from "@/config/constants";
@@ -6,6 +7,7 @@ import { verifyMutationOrigin } from "@/lib/auth/session";
 import { ensureBaseCatalogSeeded } from "@/lib/db/seed";
 import { isCloudinaryConfigured } from "@/lib/payments/providers";
 import { ActivityLog } from "@/models/ActivityLog";
+import { EmailLog } from "@/models/EmailLog";
 import { Notification } from "@/models/Notification";
 import { SystemSetting } from "@/models/SystemSetting";
 
@@ -37,13 +39,14 @@ export async function GET(req: NextRequest) {
   }
 
   await ensureBaseCatalogSeeded();
-  const [docs, notifications] = await Promise.all([
+  const [docs, notifications, emailLogs] = await Promise.all([
     SystemSetting.find({ key: { $in: [...SETTING_KEYS, "trial_settings"] } }).lean(),
     Notification.find()
       .populate("businessId", "name email")
       .sort({ createdAt: -1 })
       .limit(50)
       .lean(),
+    EmailLog.find().sort({ createdAt: -1 }).limit(50).lean(),
   ]);
 
   const byKey = new Map(docs.map((d) => [d.key, d.value as Record<string, unknown>]));
@@ -116,6 +119,18 @@ export async function GET(req: NextRequest) {
         createdAt: n.createdAt,
       };
     }),
+    emailLogs: emailLogs.map((e) => ({
+      id: String(e._id),
+      recipientEmail: e.recipientEmail,
+      eventType: e.eventType,
+      subject: e.subject,
+      planName: e.planName ?? "",
+      businessName: e.businessName ?? "",
+      amountLabel: e.amountLabel ?? "",
+      deliveryStatus: e.deliveryStatus,
+      errorMessage: e.errorMessage ?? "",
+      createdAt: e.createdAt,
+    })),
   });
 }
 
@@ -159,6 +174,9 @@ export async function PATCH(req: NextRequest) {
       resourceType: "SystemSetting",
       resourceId: parsed.data.key,
     });
+
+    revalidateTag("public-catalog", { expire: 0 });
+    revalidatePath("/", "layout");
 
     return NextResponse.json({
       message: `${parsed.data.key.replace(/_/g, " ")} saved.`,

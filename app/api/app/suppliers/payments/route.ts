@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
@@ -5,8 +6,13 @@ import { recordSupplierPayment } from "@/lib/services/finance";
 import { Purchase } from "@/models/Purchase";
 import { SupplierPayment } from "@/models/SupplierPayment";
 
+const objectIdString = z
+  .string()
+  .trim()
+  .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid ID format.");
+
 const supplierPaymentSchema = z.object({
-  supplierId: z.string().trim().min(12),
+  supplierId: objectIdString,
   amount: z.coerce.number().positive(),
   paymentMethod: z.enum(["cash", "bank_transfer", "card", "other"]).default("cash"),
   paymentDate: z.string().optional(),
@@ -14,7 +20,7 @@ const supplierPaymentSchema = z.object({
   allocations: z
     .array(
       z.object({
-        purchaseId: z.string().trim().min(12),
+        purchaseId: objectIdString,
         amountAllocated: z.coerce.number().positive(),
       })
     )
@@ -30,7 +36,12 @@ export async function GET(req: NextRequest) {
 
   const supplierId = req.nextUrl.searchParams.get("supplierId")?.trim();
   const filter: Record<string, unknown> = { businessId: bId };
-  if (supplierId) filter.supplierId = supplierId;
+  if (supplierId) {
+    if (!mongoose.Types.ObjectId.isValid(supplierId)) {
+      return NextResponse.json({ error: "Invalid supplier ID." }, { status: 400 });
+    }
+    filter.supplierId = supplierId;
+  }
 
   const [payments, openBills] = await Promise.all([
     SupplierPayment.find(filter)

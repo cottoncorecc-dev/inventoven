@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
@@ -91,10 +92,10 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const handoverId = String(body.handoverId || "");
+    const handoverId = String(body.handoverId || "").trim();
     const decision = body.decision === "rejected" ? "rejected" : "approved";
-    if (!handoverId) {
-      return NextResponse.json({ error: "handoverId is required." }, { status: 400 });
+    if (!handoverId || !mongoose.Types.ObjectId.isValid(handoverId)) {
+      return NextResponse.json({ error: "Valid handoverId is required." }, { status: 400 });
     }
 
     const handover = await reviewSalesmanHandover({

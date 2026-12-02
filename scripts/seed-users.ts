@@ -1,10 +1,6 @@
 import "dotenv/config";
 import { connectDB, isDatabaseConfigured } from "../lib/db/mongodb";
-import {
-  DEFAULT_DEMO_PRODUCT_EMAIL,
-  DEFAULT_SAAS_ADMIN_EMAIL,
-  ensureBaseCatalogSeeded,
-} from "../lib/db/seed";
+import { ensureBaseCatalogSeeded } from "../lib/db/seed";
 import { User } from "../models/User";
 
 async function main() {
@@ -18,21 +14,22 @@ async function main() {
   await connectDB();
   await ensureBaseCatalogSeeded();
 
-  const adminEmail =
-    process.env.SAAS_ADMIN_EMAIL?.trim().toLowerCase() || DEFAULT_SAAS_ADMIN_EMAIL;
-  const productEmail =
-    process.env.DEMO_PRODUCT_EMAIL?.trim().toLowerCase() || DEFAULT_DEMO_PRODUCT_EMAIL;
+  const adminEmail = process.env.SAAS_ADMIN_EMAIL?.trim().toLowerCase();
+  const productEmail = process.env.DEMO_PRODUCT_EMAIL?.trim().toLowerCase();
 
-  const [adminUser, productUser] = await Promise.all([
-    User.findOne({ email: adminEmail, systemRole: "saas_admin" }).lean(),
-    User.findOne({ email: productEmail, systemRole: "customer" }).lean(),
+  const [adminCount, productUser] = await Promise.all([
+    User.countDocuments({ systemRole: "saas_admin" }),
+    productEmail
+      ? User.findOne({ email: productEmail, systemRole: "customer" }).lean()
+      : Promise.resolve(null),
   ]);
 
   console.log("Seed completed:", {
-    saasAdminReady: Boolean(adminUser),
-    saasAdminEmail: adminUser?.email ?? adminEmail,
-    productUserReady: Boolean(productUser),
-    productUserEmail: productUser?.email ?? productEmail,
+    catalogSeeded: true,
+    saasAdminCount: adminCount,
+    saasAdminConfiguredViaEnv: Boolean(adminEmail && process.env.SAAS_ADMIN_PASSWORD?.trim()),
+    firstRunBootstrapAvailable: adminCount === 0,
+    demoCustomerSeeded: Boolean(productUser),
   });
 
   process.exit(0);

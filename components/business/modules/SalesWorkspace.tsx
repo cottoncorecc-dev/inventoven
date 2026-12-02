@@ -329,8 +329,19 @@ export default function SalesWorkspace({
 
       {/* Order Detail Modal */}
       {selectedOrder ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 space-y-4 text-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Order ${selectedOrder.orderNumber} details`}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setSelectedOrder(null);
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedOrder(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-4"
+        >
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 space-y-4 text-xs shadow-md">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
                 <h3 className="font-display text-lg font-bold text-[#0F294A]">
@@ -341,10 +352,17 @@ export default function SalesWorkspace({
                   {selectedOrder.salesmanName || "—"}
                 </p>
               </div>
-              <button type="button" onClick={() => setSelectedOrder(null)}>
-                <FiX className="h-5 w-5 text-slate-500" />
+              <button
+                type="button"
+                onClick={() => setSelectedOrder(null)}
+                title="Close modal (Esc)"
+                aria-label="Close order details modal"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <FiX className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
+            <div className="overflow-x-auto">
             <table className="w-full text-left border border-slate-200">
               <thead className="bg-slate-50">
                 <tr>
@@ -373,6 +391,7 @@ export default function SalesWorkspace({
                 ))}
               </tbody>
             </table>
+            </div>
             {selectedOrder.statusHistory?.length ? (
               <div className="space-y-1">
                 <p className="font-bold text-slate-700">Status Audit Trail</p>
@@ -425,34 +444,36 @@ export default function SalesWorkspace({
               </div>
             </div>
 
-            <table className="w-full text-left border border-slate-200">
-              <thead className="bg-slate-50">
-                <tr>
-                  <th className="p-2">Product</th>
-                  <th className="p-2 text-right">Qty</th>
-                  <th className="p-2 text-right">Unit Price</th>
-                  <th className="p-2 text-right">Discount</th>
-                  <th className="p-2 text-right">Line Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {printInvoice.items.map((it, idx) => (
-                  <tr key={idx}>
-                    <td className="p-2 font-semibold">{it.productName}</td>
-                    <td className="p-2 text-right font-mono">{it.quantity}</td>
-                    <td className="p-2 text-right font-mono">
-                      {formatMoney(it.unitPrice, currency)}
-                    </td>
-                    <td className="p-2 text-right font-mono">
-                      {formatMoney(it.discountAmount, currency)}
-                    </td>
-                    <td className="p-2 text-right font-mono font-semibold">
-                      {formatMoney(it.lineTotal, currency)}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border border-slate-200">
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th className="p-2">Product</th>
+                    <th className="p-2 text-right">Qty</th>
+                    <th className="p-2 text-right">Unit Price</th>
+                    <th className="p-2 text-right">Discount</th>
+                    <th className="p-2 text-right">Line Total</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {printInvoice.items.map((it, idx) => (
+                    <tr key={idx}>
+                      <td className="p-2 font-semibold">{it.productName}</td>
+                      <td className="p-2 text-right font-mono">{it.quantity}</td>
+                      <td className="p-2 text-right font-mono">
+                        {formatMoney(it.unitPrice, currency)}
+                      </td>
+                      <td className="p-2 text-right font-mono">
+                        {formatMoney(it.discountAmount, currency)}
+                      </td>
+                      <td className="p-2 text-right font-mono font-semibold">
+                        {formatMoney(it.lineTotal, currency)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             <div className="flex flex-col sm:flex-row justify-between gap-4 border-t pt-3">
               <div className="space-y-1 max-w-sm">

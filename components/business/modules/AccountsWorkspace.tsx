@@ -305,99 +305,105 @@ export default function AccountsWorkspace({
 
       {mode === "receivables" && data && (
         <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Shop</th>
-                <th className="px-4 py-3 font-semibold">Phone / Area</th>
-                <th className="px-4 py-3 font-semibold text-right">Current Due</th>
-                <th className="px-4 py-3 font-semibold text-right">Overdue</th>
-                <th className="px-4 py-3 font-semibold text-right">Total Receivable</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {data.receivables.map((r) => (
-                <tr key={r.id}>
-                  <td className="px-4 py-3 font-semibold">{r.shopName}</td>
-                  <td className="px-4 py-3 text-slate-500">
-                    {r.phone} · {r.area}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono">
-                    {formatMoney(r.currentDue, currency)}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono text-red-700 font-semibold">
-                    {formatMoney(r.overdueAmount, currency)}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono font-bold text-[#0F294A]">
-                    {formatMoney(r.currentBalance, currency)}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Shop</th>
+                  <th className="px-4 py-3 font-semibold">Phone / Area</th>
+                  <th className="px-4 py-3 font-semibold text-right">Current Due</th>
+                  <th className="px-4 py-3 font-semibold text-right">Overdue</th>
+                  <th className="px-4 py-3 font-semibold text-right">Total Receivable</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {data.receivables.map((r) => (
+                  <tr key={r.id}>
+                    <td className="px-4 py-3 font-semibold">{r.shopName}</td>
+                    <td className="px-4 py-3 text-slate-500">
+                      {r.phone} · {r.area}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono">
+                      {formatMoney(r.currentDue, currency)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono text-red-700 font-semibold">
+                      {formatMoney(r.overdueAmount, currency)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono font-bold text-[#0F294A]">
+                      {formatMoney(r.currentBalance, currency)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {mode === "payables" && data && (
         <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Supplier</th>
-                <th className="px-4 py-3 font-semibold">Contact</th>
-                <th className="px-4 py-3 font-semibold">Phone</th>
-                <th className="px-4 py-3 font-semibold text-right">Total Payable</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {data.payables.map((p) => (
-                <tr key={p.id}>
-                  <td className="px-4 py-3 font-semibold">{p.name}</td>
-                  <td className="px-4 py-3">{p.contactPerson}</td>
-                  <td className="px-4 py-3">{p.phone}</td>
-                  <td className="px-4 py-3 text-right font-mono font-bold text-red-700">
-                    {formatMoney(p.currentPayable, currency)}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Supplier</th>
+                  <th className="px-4 py-3 font-semibold">Contact</th>
+                  <th className="px-4 py-3 font-semibold">Phone</th>
+                  <th className="px-4 py-3 font-semibold text-right">Total Payable</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {data.payables.map((p) => (
+                  <tr key={p.id}>
+                    <td className="px-4 py-3 font-semibold">{p.name}</td>
+                    <td className="px-4 py-3">{p.contactPerson}</td>
+                    <td className="px-4 py-3">{p.phone}</td>
+                    <td className="px-4 py-3 text-right font-mono font-bold text-red-700">
+                      {formatMoney(p.currentPayable, currency)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {mode === "payments" && data && (
         <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Reference</th>
-                <th className="px-4 py-3 font-semibold">Type</th>
-                <th className="px-4 py-3 font-semibold">Party</th>
-                <th className="px-4 py-3 font-semibold">Method / Date</th>
-                <th className="px-4 py-3 font-semibold text-right">Amount</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {data.paymentRegister.map((p) => (
-                <tr key={p.id}>
-                  <td className="px-4 py-3 font-mono font-bold">{p.referenceNumber}</td>
-                  <td className="px-4 py-3">{p.kind}</td>
-                  <td className="px-4 py-3 font-semibold">{p.partyName}</td>
-                  <td className="px-4 py-3 text-slate-500">
-                    {p.paymentMethod} · {formatDateShort(p.date)}
-                  </td>
-                  <td
-                    className={`px-4 py-3 text-right font-mono font-bold ${
-                      p.direction === "inflow" ? "text-emerald-700" : "text-red-700"
-                    }`}
-                  >
-                    {p.direction === "inflow" ? "+" : "-"}
-                    {formatMoney(p.amount, currency)}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Reference</th>
+                  <th className="px-4 py-3 font-semibold">Type</th>
+                  <th className="px-4 py-3 font-semibold">Party</th>
+                  <th className="px-4 py-3 font-semibold">Method / Date</th>
+                  <th className="px-4 py-3 font-semibold text-right">Amount</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {data.paymentRegister.map((p) => (
+                  <tr key={p.id}>
+                    <td className="px-4 py-3 font-mono font-bold">{p.referenceNumber}</td>
+                    <td className="px-4 py-3">{p.kind}</td>
+                    <td className="px-4 py-3 font-semibold">{p.partyName}</td>
+                    <td className="px-4 py-3 text-slate-500">
+                      {p.paymentMethod} · {formatDateShort(p.date)}
+                    </td>
+                    <td
+                      className={`px-4 py-3 text-right font-mono font-bold ${
+                        p.direction === "inflow" ? "text-emerald-700" : "text-red-700"
+                      }`}
+                    >
+                      {p.direction === "inflow" ? "+" : "-"}
+                      {formatMoney(p.amount, currency)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -559,63 +565,65 @@ export default function AccountsWorkspace({
             ) : null}
 
             <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Ref #</th>
-                    <th className="px-4 py-3 font-semibold">Category / Description</th>
-                    <th className="px-4 py-3 font-semibold">Date</th>
-                    <th className="px-4 py-3 font-semibold text-right">Amount</th>
-                    <th className="px-4 py-3 font-semibold">Status</th>
-                    <th className="px-4 py-3 font-semibold text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {expenses.map((ex) => (
-                    <tr key={ex.id}>
-                      <td className="px-4 py-3 font-mono font-bold">{ex.expenseNumber}</td>
-                      <td className="px-4 py-3">
-                        <p className="font-semibold">{ex.categoryName}</p>
-                        <p className="text-[11px] text-slate-500">{ex.description}</p>
-                        {ex.receiptUrl ? (
-                          <a
-                            href={ex.receiptUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#1D4ED8] hover:underline"
-                          >
-                            <span>Receipt</span>
-                            <FiExternalLink className="h-3 w-3" />
-                          </a>
-                        ) : null}
-                      </td>
-                      <td className="px-4 py-3 text-slate-500">
-                        {formatDateShort(ex.expenseDate)}
-                      </td>
-                      <td className="px-4 py-3 text-right font-mono font-bold">
-                        {formatMoney(ex.amount, currency)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={ex.status} />
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        {ex.status === "posted" ? (
-                          <button
-                            type="button"
-                            onClick={() => setReverseTargetId(ex.id)}
-                            className="inline-flex items-center gap-1 rounded border border-red-200 px-2 py-1 text-[11px] font-semibold text-red-700"
-                          >
-                            <FiRotateCcw className="h-3 w-3" />
-                            Reverse
-                          </button>
-                        ) : (
-                          <span className="text-slate-400">Reversed</span>
-                        )}
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                    <tr>
+                      <th className="px-4 py-3 font-semibold">Ref #</th>
+                      <th className="px-4 py-3 font-semibold">Category / Description</th>
+                      <th className="px-4 py-3 font-semibold">Date</th>
+                      <th className="px-4 py-3 font-semibold text-right">Amount</th>
+                      <th className="px-4 py-3 font-semibold">Status</th>
+                      <th className="px-4 py-3 font-semibold text-right">Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {expenses.map((ex) => (
+                      <tr key={ex.id}>
+                        <td className="px-4 py-3 font-mono font-bold">{ex.expenseNumber}</td>
+                        <td className="px-4 py-3">
+                          <p className="font-semibold">{ex.categoryName}</p>
+                          <p className="text-[11px] text-slate-500">{ex.description}</p>
+                          {ex.receiptUrl ? (
+                            <a
+                              href={ex.receiptUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#1D4ED8] hover:underline"
+                            >
+                              <span>Receipt</span>
+                              <FiExternalLink className="h-3 w-3" />
+                            </a>
+                          ) : null}
+                        </td>
+                        <td className="px-4 py-3 text-slate-500">
+                          {formatDateShort(ex.expenseDate)}
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono font-bold">
+                          {formatMoney(ex.amount, currency)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <StatusBadge status={ex.status} />
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {ex.status === "posted" ? (
+                            <button
+                              type="button"
+                              onClick={() => setReverseTargetId(ex.id)}
+                              className="inline-flex items-center gap-1 rounded border border-red-200 px-2 py-1 text-[11px] font-semibold text-red-700"
+                            >
+                              <FiRotateCcw className="h-3 w-3" />
+                              Reverse
+                            </button>
+                          ) : (
+                            <span className="text-slate-400">Reversed</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -623,34 +631,36 @@ export default function AccountsWorkspace({
 
       {mode === "transactions" && data && (
         <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Tx #</th>
-                <th className="px-4 py-3 font-semibold">Date</th>
-                <th className="px-4 py-3 font-semibold">Type / Scope</th>
-                <th className="px-4 py-3 font-semibold">Description</th>
-                <th className="px-4 py-3 font-semibold text-right">Amount</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {data.transactions.map((t) => (
-                <tr key={t.id}>
-                  <td className="px-4 py-3 font-mono font-bold">{t.transactionNumber}</td>
-                  <td className="px-4 py-3 text-slate-500">
-                    {formatDateShort(t.transactionDate)}
-                  </td>
-                  <td className="px-4 py-3 uppercase text-[11px]">
-                    {t.entryType.replace(/_/g, " ")} · {t.accountScope}
-                  </td>
-                  <td className="px-4 py-3">{t.description}</td>
-                  <td className="px-4 py-3 text-right font-mono font-bold text-[#0F294A]">
-                    {t.direction.toUpperCase()} {formatMoney(t.amount, currency)}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Tx #</th>
+                  <th className="px-4 py-3 font-semibold">Date</th>
+                  <th className="px-4 py-3 font-semibold">Type / Scope</th>
+                  <th className="px-4 py-3 font-semibold">Description</th>
+                  <th className="px-4 py-3 font-semibold text-right">Amount</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {data.transactions.map((t) => (
+                  <tr key={t.id}>
+                    <td className="px-4 py-3 font-mono font-bold">{t.transactionNumber}</td>
+                    <td className="px-4 py-3 text-slate-500">
+                      {formatDateShort(t.transactionDate)}
+                    </td>
+                    <td className="px-4 py-3 uppercase text-[11px]">
+                      {t.entryType.replace(/_/g, " ")} · {t.accountScope}
+                    </td>
+                    <td className="px-4 py-3">{t.description}</td>
+                    <td className="px-4 py-3 text-right font-mono font-bold text-[#0F294A]">
+                      {t.direction.toUpperCase()} {formatMoney(t.amount, currency)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

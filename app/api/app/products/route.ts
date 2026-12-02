@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
@@ -8,6 +9,7 @@ import {
 import { logBusinessActivity } from "@/lib/services/rbac";
 import { assertCanAddProduct } from "@/lib/subscriptions/limits";
 import { getNextSequenceNumber, withDbTransaction } from "@/lib/services/transactions";
+import { escapeRegex } from "@/lib/utils/format";
 import { Brand } from "@/models/Brand";
 import { Category } from "@/models/Category";
 import { Product } from "@/models/Product";
@@ -42,19 +44,30 @@ export async function GET(req: NextRequest) {
   const status = req.nextUrl.searchParams.get("status")?.trim();
 
   const filter: Record<string, unknown> = { businessId: bId };
-  if (categoryId) filter.categoryId = categoryId;
-  if (brandId) filter.brandId = brandId;
+  if (categoryId) {
+    if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+      return NextResponse.json({ error: "Invalid category ID." }, { status: 400 });
+    }
+    filter.categoryId = categoryId;
+  }
+  if (brandId) {
+    if (!mongoose.Types.ObjectId.isValid(brandId)) {
+      return NextResponse.json({ error: "Invalid brand ID." }, { status: 400 });
+    }
+    filter.brandId = brandId;
+  }
   if (status && status !== "all") {
     filter.status = status;
   } else if (!status) {
     filter.status = { $ne: "archived" };
   }
   if (q) {
+    const safeQ = escapeRegex(q);
     filter.$or = [
-      { name: { $regex: q, $options: "i" } },
-      { sku: { $regex: q, $options: "i" } },
-      { productCode: { $regex: q, $options: "i" } },
-      { barcode: { $regex: q, $options: "i" } },
+      { name: { $regex: safeQ, $options: "i" } },
+      { sku: { $regex: safeQ, $options: "i" } },
+      { productCode: { $regex: safeQ, $options: "i" } },
+      { barcode: { $regex: safeQ, $options: "i" } },
     ];
   }
 
@@ -150,9 +163,21 @@ export async function POST(req: NextRequest) {
                   productCode: code,
                   sku,
                   barcode: parsed.data.barcode || undefined,
-                  categoryId: parsed.data.categoryId || undefined,
-                  brandId: parsed.data.brandId || undefined,
-                  unitId: parsed.data.unitId || undefined,
+                  categoryId:
+                    parsed.data.categoryId &&
+                    mongoose.Types.ObjectId.isValid(parsed.data.categoryId)
+                      ? parsed.data.categoryId
+                      : undefined,
+                  brandId:
+                    parsed.data.brandId &&
+                    mongoose.Types.ObjectId.isValid(parsed.data.brandId)
+                      ? parsed.data.brandId
+                      : undefined,
+                  unitId:
+                    parsed.data.unitId &&
+                    mongoose.Types.ObjectId.isValid(parsed.data.unitId)
+                      ? parsed.data.unitId
+                      : undefined,
                   description: parsed.data.description,
                   defaultPurchaseCost: parsed.data.defaultPurchaseCost,
                   defaultSellingPrice: parsed.data.defaultSellingPrice,
@@ -236,9 +261,21 @@ export async function POST(req: NextRequest) {
             productCode: code,
             sku,
             barcode: parsed.data.barcode || undefined,
-            categoryId: parsed.data.categoryId || undefined,
-            brandId: parsed.data.brandId || undefined,
-            unitId: parsed.data.unitId || undefined,
+            categoryId:
+              parsed.data.categoryId &&
+              mongoose.Types.ObjectId.isValid(parsed.data.categoryId)
+                ? parsed.data.categoryId
+                : undefined,
+            brandId:
+              parsed.data.brandId &&
+              mongoose.Types.ObjectId.isValid(parsed.data.brandId)
+                ? parsed.data.brandId
+                : undefined,
+            unitId:
+              parsed.data.unitId &&
+              mongoose.Types.ObjectId.isValid(parsed.data.unitId)
+                ? parsed.data.unitId
+                : undefined,
             description: parsed.data.description,
             defaultPurchaseCost: parsed.data.defaultPurchaseCost,
             defaultSellingPrice: parsed.data.defaultSellingPrice,
@@ -313,8 +350,10 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const id = String(body.id || "");
-    if (!id) return NextResponse.json({ error: "Product ID required." }, { status: 400 });
+    const id = String(body.id || "").trim();
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Valid Product ID required." }, { status: 400 });
+    }
 
     const product = await Product.findOne({ _id: id, businessId: bId });
     if (!product) return NextResponse.json({ error: "Product not found." }, { status: 404 });
@@ -326,18 +365,47 @@ export async function PATCH(req: NextRequest) {
     if (body.sku !== undefined) product.sku = String(body.sku).trim().toUpperCase();
     if (body.barcode !== undefined)
       product.barcode = String(body.barcode).trim() || undefined;
-    if (body.categoryId !== undefined)
+    if (body.categoryId !== undefined) {
+      if (body.categoryId && !mongoose.Types.ObjectId.isValid(String(body.categoryId))) {
+        return NextResponse.json({ error: "Invalid category ID." }, { status: 400 });
+      }
       product.categoryId = body.categoryId || undefined;
-    if (body.brandId !== undefined) product.brandId = body.brandId || undefined;
-    if (body.unitId !== undefined) product.unitId = body.unitId || undefined;
+    }
+    if (body.brandId !== undefined) {
+      if (body.brandId && !mongoose.Types.ObjectId.isValid(String(body.brandId))) {
+        return NextResponse.json({ error: "Invalid brand ID." }, { status: 400 });
+      }
+      product.brandId = body.brandId || undefined;
+    }
+    if (body.unitId !== undefined) {
+      if (body.unitId && !mongoose.Types.ObjectId.isValid(String(body.unitId))) {
+        return NextResponse.json({ error: "Invalid unit ID." }, { status: 400 });
+      }
+      product.unitId = body.unitId || undefined;
+    }
     if (body.description !== undefined)
       product.description = String(body.description).trim();
-    if (body.defaultPurchaseCost !== undefined)
-      product.defaultPurchaseCost = Number(body.defaultPurchaseCost);
-    if (body.defaultSellingPrice !== undefined)
-      product.defaultSellingPrice = Number(body.defaultSellingPrice);
-    if (body.minStockLevel !== undefined)
-      product.minStockLevel = Number(body.minStockLevel);
+    if (body.defaultPurchaseCost !== undefined) {
+      const val = Number(body.defaultPurchaseCost);
+      if (!Number.isFinite(val) || val < 0) {
+        return NextResponse.json({ error: "Invalid default purchase cost." }, { status: 400 });
+      }
+      product.defaultPurchaseCost = val;
+    }
+    if (body.defaultSellingPrice !== undefined) {
+      const val = Number(body.defaultSellingPrice);
+      if (!Number.isFinite(val) || val < 0) {
+        return NextResponse.json({ error: "Invalid default selling price." }, { status: 400 });
+      }
+      product.defaultSellingPrice = val;
+    }
+    if (body.minStockLevel !== undefined) {
+      const val = Number(body.minStockLevel);
+      if (!Number.isFinite(val) || val < 0) {
+        return NextResponse.json({ error: "Invalid minimum stock level." }, { status: 400 });
+      }
+      product.minStockLevel = val;
+    }
     if (body.imageUrl !== undefined)
       product.imageUrl = String(body.imageUrl).trim() || undefined;
     if (body.status && ["active", "inactive", "archived"].includes(body.status)) {

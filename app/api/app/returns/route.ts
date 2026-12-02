@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
@@ -6,9 +7,14 @@ import { reviewSalesReturn, submitSalesReturn } from "@/lib/services/returns";
 import { SalesInvoice } from "@/models/SalesInvoice";
 import { SalesReturn } from "@/models/SalesReturn";
 
+const objectIdString = z
+  .string()
+  .trim()
+  .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid ID format.");
+
 const createReturnSchema = z.object({
-  customerId: z.string().trim().min(12),
-  salesInvoiceId: z.string().trim().min(12),
+  customerId: objectIdString,
+  salesInvoiceId: objectIdString,
   settlementType: z
     .enum(["credit_note", "refund", "outstanding_adjustment"])
     .default("credit_note"),
@@ -16,7 +22,7 @@ const createReturnSchema = z.object({
   items: z
     .array(
       z.object({
-        productId: z.string().trim().min(12),
+        productId: objectIdString,
         quantityReturned: z.coerce.number().positive(),
         reason: z
           .enum([
@@ -53,7 +59,12 @@ export async function GET(req: NextRequest) {
       filter.status = status;
     }
   }
-  if (customerId) filter.customerId = customerId;
+  if (customerId) {
+    if (!mongoose.Types.ObjectId.isValid(customerId)) {
+      return NextResponse.json({ error: "Invalid customer ID." }, { status: 400 });
+    }
+    filter.customerId = customerId;
+  }
 
   const [returns, invoices] = await Promise.all([
     SalesReturn.find(filter)
@@ -147,11 +158,11 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const returnId = String(body.returnId || "");
-    const action = String(body.action || "");
-    if (!returnId || !action) {
+    const returnId = String(body.returnId || "").trim();
+    const action = String(body.action || "").trim();
+    if (!returnId || !action || !mongoose.Types.ObjectId.isValid(returnId)) {
       return NextResponse.json(
-        { error: "returnId and action are required." },
+        { error: "Valid returnId and action are required." },
         { status: 400 }
       );
     }

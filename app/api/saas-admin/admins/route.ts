@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiSaasAdmin } from "@/lib/auth/guards";
@@ -8,23 +9,36 @@ import { ActivityLog } from "@/models/ActivityLog";
 import { AdminRole } from "@/models/AdminRole";
 import { User } from "@/models/User";
 
+const objectIdString = z
+  .string()
+  .trim()
+  .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid ID format.");
+
 const createAdminSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   email: z.string().trim().email(),
   password: z.string().min(8).max(128),
-  adminRoleId: z.string().trim().optional(),
+  adminRoleId: z
+    .string()
+    .trim()
+    .optional()
+    .refine((v) => !v || mongoose.Types.ObjectId.isValid(v), "Invalid role ID."),
 });
 
 const patchAdminSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("toggle_admin"),
-    userId: z.string().min(1),
+    userId: objectIdString,
     isActive: z.boolean().optional(),
-    adminRoleId: z.string().optional(),
+    adminRoleId: z
+      .string()
+      .trim()
+      .optional()
+      .refine((v) => !v || mongoose.Types.ObjectId.isValid(v), "Invalid role ID."),
   }),
   z.object({
     action: z.literal("update_role"),
-    roleId: z.string().min(1),
+    roleId: objectIdString,
     permissions: z.array(z.string().trim()).min(1),
     description: z.string().trim().max(300).optional(),
   }),
@@ -112,7 +126,12 @@ export async function POST(req: NextRequest) {
     }
 
     let roleId = parsed.data.adminRoleId;
-    if (!roleId) {
+    if (roleId) {
+      const roleExists = await AdminRole.exists({ _id: roleId });
+      if (!roleExists) {
+        return NextResponse.json({ error: "Selected admin role not found." }, { status: 404 });
+      }
+    } else {
       const defaultRole = await AdminRole.findOne({ slug: "support_admin" }).lean();
       roleId = defaultRole ? String(defaultRole._id) : undefined;
     }
@@ -218,6 +237,10 @@ export async function PATCH(req: NextRequest) {
       target.isActive = parsed.data.isActive;
     }
     if (parsed.data.adminRoleId) {
+      const roleExists = await AdminRole.exists({ _id: parsed.data.adminRoleId });
+      if (!roleExists) {
+        return NextResponse.json({ error: "Selected admin role not found." }, { status: 404 });
+      }
       target.adminRoleId = parsed.data.adminRoleId as unknown as typeof target.adminRoleId;
     }
     await target.save();

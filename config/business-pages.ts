@@ -31,6 +31,7 @@ const FORM_PAGES = new Set([
   "settings/invoice",
   "settings/terms",
   "settings/backup",
+  "settings/subscription",
   "settings/account",
 ]);
 

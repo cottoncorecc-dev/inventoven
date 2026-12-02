@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { connectDB } from "@/lib/db/mongodb";
+import { connectDB, isDatabaseConfigured } from "@/lib/db/mongodb";
+import { checkRateLimit, getClientIp } from "@/lib/auth/rate-limit";
 import { processPublicOrderVerification } from "@/lib/services/sales";
 import { Business } from "@/models/Business";
 import { Customer } from "@/models/Customer";
@@ -14,6 +15,13 @@ export async function GET(
   const { token } = await context.params;
   if (!token || token.length < 16) {
     return NextResponse.json({ error: "Invalid verification token." }, { status: 400 });
+  }
+
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Verification service is temporarily unavailable." },
+      { status: 503 }
+    );
   }
 
   await connectDB();
@@ -101,14 +109,54 @@ export async function POST(
     return NextResponse.json({ error: "Invalid verification token." }, { status: 400 });
   }
 
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Verification service is temporarily unavailable." },
+      { status: 503 }
+    );
+  }
+
+  const ip = getClientIp(req);
+  const rl = checkRateLimit({
+    key: `verify-order:${ip}`,
+    maxAttempts: 20,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      {
+        error: `Too many verification attempts. Please retry in ${rl.retryAfterSeconds}s.`,
+      },
+      { status: 429 }
+    );
+  }
+
   try {
     await connectDB();
     const body = await req.json();
     const decision = body.decision === "rejected" ? "rejected" : "approved";
-    const shopOwnerName = String(body.shopOwnerName || "").trim();
+    const shopOwnerName = String(body.shopOwnerName || "").trim().slice(0, 120);
     const termsAccepted = Boolean(body.termsAccepted);
     const signatureData = body.signatureData ? String(body.signatureData) : undefined;
-    const comments = body.comments ? String(body.comments) : undefined;
+    const comments = body.comments ? String(body.comments).trim() : undefined;
+
+    if (signatureData) {
+      if (
+        signatureData.length > 500_000 ||
+        !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(signatureData)
+      ) {
+        return NextResponse.json(
+          { error: "Invalid digital signature image format or size." },
+          { status: 400 }
+        );
+      }
+    }
+    if (comments && comments.length > 1000) {
+      return NextResponse.json(
+        { error: "Comments cannot exceed 1000 characters." },
+        { status: 400 }
+      );
+    }
 
     const result = await processPublicOrderVerification({
       rawToken: token,

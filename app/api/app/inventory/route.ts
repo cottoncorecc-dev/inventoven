@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeBusinessApi } from "@/lib/services/api-auth";
 import { getProductStockSummaries } from "@/lib/services/inventory";
@@ -20,6 +21,9 @@ export async function GET(req: NextRequest) {
   const batchId = req.nextUrl.searchParams.get("batchId")?.trim();
 
   if (view === "batch_detail" && batchId) {
+    if (!mongoose.Types.ObjectId.isValid(batchId)) {
+      return NextResponse.json({ error: "Invalid batch ID." }, { status: 400 });
+    }
     const [batch, movements, allocations] = await Promise.all([
       InventoryBatch.findOne({ _id: batchId, businessId: bId })
         .populate("productId", "name sku")

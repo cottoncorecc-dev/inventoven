@@ -416,26 +416,28 @@ export default function SalesmenPosWorkspace({
               <p className="font-mono font-semibold">{receiptData.invoiceNumber}</p>
               <p className="text-slate-600">Customer: {receiptData.customerName}</p>
             </div>
-            <table className="w-full text-left">
-              <thead>
-                <tr className="border-b">
-                  <th className="py-1">Item</th>
-                  <th className="py-1 text-right">Qty</th>
-                  <th className="py-1 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {receiptData.items.map((it, idx) => (
-                  <tr key={idx}>
-                    <td className="py-1">{it.productName}</td>
-                    <td className="py-1 text-right font-mono">{it.quantity}</td>
-                    <td className="py-1 text-right font-mono">
-                      {formatMoney(it.lineTotal, currency)}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b">
+                    <th className="py-1">Item</th>
+                    <th className="py-1 text-right">Qty</th>
+                    <th className="py-1 text-right">Total</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {receiptData.items.map((it, idx) => (
+                    <tr key={idx}>
+                      <td className="py-1">{it.productName}</td>
+                      <td className="py-1 text-right font-mono">{it.quantity}</td>
+                      <td className="py-1 text-right font-mono">
+                        {formatMoney(it.lineTotal, currency)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <div className="border-t pt-2 space-y-1 font-mono">
               <div className="flex justify-between font-bold text-sm">
                 <span>Grand Total:</span>
@@ -805,36 +807,38 @@ export default function SalesmenPosWorkspace({
       {/* SALESMAN ORDERS */}
       {mode === "orders" && (
         <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Order #</th>
-                <th className="px-4 py-3 font-semibold">Salesman</th>
-                <th className="px-4 py-3 font-semibold">Customer</th>
-                <th className="px-4 py-3 font-semibold">Source / Date</th>
-                <th className="px-4 py-3 font-semibold text-right">Total</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {orders.map((o) => (
-                <tr key={o.id}>
-                  <td className="px-4 py-3 font-mono font-bold">{o.orderNumber}</td>
-                  <td className="px-4 py-3">{o.salesmanName || "—"}</td>
-                  <td className="px-4 py-3 font-semibold">{o.customerName}</td>
-                  <td className="px-4 py-3 text-slate-500">
-                    {o.source.toUpperCase()} · {formatDateShort(o.orderDate)}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono font-semibold">
-                    {formatMoney(o.grandTotal, currency)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge status={o.status} />
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Order #</th>
+                  <th className="px-4 py-3 font-semibold">Salesman</th>
+                  <th className="px-4 py-3 font-semibold">Customer</th>
+                  <th className="px-4 py-3 font-semibold">Source / Date</th>
+                  <th className="px-4 py-3 font-semibold text-right">Total</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {orders.map((o) => (
+                  <tr key={o.id}>
+                    <td className="px-4 py-3 font-mono font-bold">{o.orderNumber}</td>
+                    <td className="px-4 py-3">{o.salesmanName || "—"}</td>
+                    <td className="px-4 py-3 font-semibold">{o.customerName}</td>
+                    <td className="px-4 py-3 text-slate-500">
+                      {o.source.toUpperCase()} · {formatDateShort(o.orderDate)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono font-semibold">
+                      {formatMoney(o.grandTotal, currency)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={o.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -900,58 +904,60 @@ export default function SalesmenPosWorkspace({
           </form>
 
           <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b text-slate-600 uppercase">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Ref #</th>
-                  <th className="px-4 py-3 font-semibold">Salesman</th>
-                  <th className="px-4 py-3 font-semibold">Method / Date</th>
-                  <th className="px-4 py-3 font-semibold text-right">Amount</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 font-semibold text-right">Review</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {handovers.map((h) => (
-                  <tr key={h.id}>
-                    <td className="px-4 py-3 font-mono font-bold">{h.handoverNumber}</td>
-                    <td className="px-4 py-3 font-semibold">{h.salesmanName}</td>
-                    <td className="px-4 py-3 text-slate-500">
-                      {h.paymentMethod} · {formatDateShort(h.handoverDate)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono font-bold">
-                      {formatMoney(h.amount, currency)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={h.status} />
-                    </td>
-                    <td className="px-4 py-3 text-right space-x-1">
-                      {h.status === "pending" && userRole !== "salesman" ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => void reviewHandover(h.id, "approved")}
-                            className="inline-flex items-center gap-0.5 rounded bg-emerald-700 px-2 py-1 text-[11px] font-semibold text-white"
-                          >
-                            <FiCheck className="h-3 w-3" />
-                            Approve
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void reviewHandover(h.id, "rejected")}
-                            className="rounded border border-red-300 px-2 py-1 text-[11px] font-semibold text-red-700"
-                          >
-                            Reject
-                          </button>
-                        </>
-                      ) : (
-                        <span className="text-slate-400">—</span>
-                      )}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b text-slate-600 uppercase">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Ref #</th>
+                    <th className="px-4 py-3 font-semibold">Salesman</th>
+                    <th className="px-4 py-3 font-semibold">Method / Date</th>
+                    <th className="px-4 py-3 font-semibold text-right">Amount</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
+                    <th className="px-4 py-3 font-semibold text-right">Review</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {handovers.map((h) => (
+                    <tr key={h.id}>
+                      <td className="px-4 py-3 font-mono font-bold">{h.handoverNumber}</td>
+                      <td className="px-4 py-3 font-semibold">{h.salesmanName}</td>
+                      <td className="px-4 py-3 text-slate-500">
+                        {h.paymentMethod} · {formatDateShort(h.handoverDate)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-bold">
+                        {formatMoney(h.amount, currency)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusBadge status={h.status} />
+                      </td>
+                      <td className="px-4 py-3 text-right space-x-1">
+                        {h.status === "pending" && userRole !== "salesman" ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => void reviewHandover(h.id, "approved")}
+                              className="inline-flex items-center gap-0.5 rounded bg-emerald-700 px-2 py-1 text-[11px] font-semibold text-white"
+                            >
+                              <FiCheck className="h-3 w-3" />
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void reviewHandover(h.id, "rejected")}
+                              className="rounded border border-red-300 px-2 py-1 text-[11px] font-semibold text-red-700"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

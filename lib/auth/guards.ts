@@ -6,7 +6,12 @@ import { Business } from "@/models/Business";
 import { BusinessMembership } from "@/models/BusinessMembership";
 import { Subscription } from "@/models/Subscription";
 import { getServerSession, getSessionFromRequest } from "@/lib/auth/session";
-import { computeTrialStatus, type TrialStatusSummary } from "@/lib/subscriptions/trial";
+import {
+  computeTrialStatus,
+  evaluateTrialReminderForBusiness,
+  type TrialStatusSummary,
+} from "@/lib/subscriptions/trial";
+import { Plan } from "@/models/Plan";
 import type { BusinessRole, SessionPayload } from "@/types";
 
 export interface VerifiedCustomerContext {
@@ -67,11 +72,17 @@ export async function requireCustomerContext(): Promise<VerifiedCustomerContext>
     redirect("/login?error=business_suspended");
   }
 
+  await evaluateTrialReminderForBusiness(business._id).catch(() => {});
+
   const subscription = await Subscription.findOne({
     businessId: business._id,
   }).lean();
 
-  const subscriptionStatus = computeTrialStatus(subscription);
+  const plan = subscription?.planCode
+    ? await Plan.findOne({ code: subscription.planCode }).lean()
+    : null;
+
+  const subscriptionStatus = computeTrialStatus(subscription, plan?.name ?? null);
 
   return {
     session,
@@ -159,11 +170,15 @@ export async function requireApiCustomer(req: NextRequest) {
     businessId: business._id,
   }).lean();
 
+  const plan = subscription?.planCode
+    ? await Plan.findOne({ code: subscription.planCode }).lean()
+    : null;
+
   return {
     session,
     user,
     business,
     membership,
-    subscriptionStatus: computeTrialStatus(subscription),
+    subscriptionStatus: computeTrialStatus(subscription, plan?.name ?? null),
   };
 }

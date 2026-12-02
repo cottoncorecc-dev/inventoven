@@ -55,7 +55,9 @@ export default async function BusinessDashboardPage() {
       {/* Subscription & Trial Status Banner */}
       <div
         className={`rounded-xl border p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${
-          ctx.subscriptionStatus.isExpired
+          ctx.subscriptionStatus.isExpired ||
+          ctx.subscriptionStatus.status === "Payment Failed" ||
+          ctx.subscriptionStatus.status === "Pending Payment"
             ? "border-red-300 bg-red-50 text-red-900"
             : ctx.subscriptionStatus.isTrial
             ? "border-amber-300 bg-amber-50 text-amber-950"
@@ -66,7 +68,10 @@ export default async function BusinessDashboardPage() {
           <FiClock className="h-5 w-5 shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-bold">
-              Subscription Status: {ctx.subscriptionStatus.status}
+              {ctx.subscriptionStatus.planName
+                ? `${ctx.subscriptionStatus.planName} · `
+                : ""}
+              Status: {ctx.subscriptionStatus.status}
               {ctx.subscriptionStatus.isTrial
                 ? ` (${ctx.subscriptionStatus.daysRemaining} day(s) / ${ctx.subscriptionStatus.hoursRemaining} hr(s) remaining)`
                 : ""}
@@ -74,18 +79,43 @@ export default async function BusinessDashboardPage() {
             <p className="text-xs mt-1">
               {ctx.subscriptionStatus.isExpired
                 ? "Your trial has expired. Business data is preserved, and protected operational modules require an active paid plan."
+                : ctx.subscriptionStatus.status === "Pending Payment"
+                ? "Your account was created for direct purchase. Complete checkout payment to activate full workspace access."
                 : ctx.subscriptionStatus.isTrial && ctx.subscriptionStatus.trialEndAt
-                ? `7-day free trial active until ${formatDateTime(ctx.subscriptionStatus.trialEndAt)}.`
+                ? `Your 7-day free trial is active (${formatDateTime(
+                    ctx.subscriptionStatus.trialStartAt
+                  )} → ${formatDateTime(ctx.subscriptionStatus.trialEndAt)}).`
+                : ctx.subscriptionStatus.isLifetime
+                ? "Lifetime License – No recurring subscription payment."
+                : ctx.subscriptionStatus.status === "Cancelled"
+                ? `Subscription cancelled. Access continues until ${
+                    ctx.subscriptionStatus.currentPeriodEnd
+                      ? formatDateTime(ctx.subscriptionStatus.currentPeriodEnd)
+                      : "period end"
+                  }.`
                 : "Your business workspace subscription is active."}
             </p>
           </div>
         </div>
-        <Link
-          href="/checkout"
-          className="rounded-lg bg-[#0F294A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E3A5F] whitespace-nowrap shrink-0"
-        >
-          {ctx.subscriptionStatus.isExpired ? "Restore Access" : "Choose Paid Plan"}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Link
+            href="/app/settings/subscription"
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-[#0F294A] hover:bg-slate-50 whitespace-nowrap"
+          >
+            Manage Billing
+          </Link>
+          <Link
+            href={`/checkout?plan=${encodeURIComponent(
+              ctx.subscriptionStatus.planCode || "monthly_5000"
+            )}`}
+            className="rounded-lg bg-[#0F294A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E3A5F] whitespace-nowrap"
+          >
+            {ctx.subscriptionStatus.isExpired ||
+            ctx.subscriptionStatus.status === "Pending Payment"
+              ? "Complete Payment"
+              : "Upgrade Plan"}
+          </Link>
+        </div>
       </div>
 
       {latestPayment?.paymentStatus === "rejected" ? (

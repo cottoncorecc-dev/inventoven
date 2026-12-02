@@ -73,20 +73,20 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <div
               key={toast.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-3 rounded-lg border p-4 shadow-md ${styles}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-4 shadow-md transition-all duration-150 ${styles}`}
             >
               {icon}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-slate-900">{toast.title}</p>
                 {toast.message ? (
-                  <p className="mt-0.5 text-xs text-slate-600">{toast.message}</p>
+                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">{toast.message}</p>
                 ) : null}
               </div>
               <button
                 type="button"
                 onClick={() => removeToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="text-slate-400 hover:text-slate-700 p-1 rounded"
+                className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition-colors"
               >
                 <FiX className="h-4 w-4" />
               </button>
