@@ -3,7 +3,24 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { CurrencyProvider } from "@/components/website/CurrencyContext";
 import { PublicFooter } from "@/components/website/PublicFooter";
 import { PublicHeader } from "@/components/website/PublicHeader";
-import { getCachedPublicCurrencies } from "@/lib/website/catalog-cache";
+import {
+  WebsiteDataProvider,
+  type WebsiteBundle,
+} from "@/components/website/WebsiteDataContext";
+import {
+  getCachedPublicCurrencies,
+  getCachedPublicPlans,
+} from "@/lib/website/catalog-cache";
+import {
+  DEFAULT_ABOUT_CONTENT,
+  DEFAULT_CONTACT_CONTENT,
+  DEFAULT_FAQS,
+  DEFAULT_FEATURES_CONTENT,
+  DEFAULT_HOME_CONTENT,
+  DEFAULT_PRICING_CONTENT,
+  WEBSITE_CONTENT_KEYS,
+  getWebsiteSectionContent,
+} from "@/lib/website/content";
 import {
   COMPANY_NAME,
   DEFAULT_SEO_DESCRIPTION,
@@ -20,8 +37,47 @@ export default async function PublicWebsiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const currencies = await getCachedPublicCurrencies();
+  const [
+    currencies,
+    plans,
+    home,
+    features,
+    about,
+    contact,
+    pricing,
+    faqs,
+  ] = await Promise.all([
+    getCachedPublicCurrencies(),
+    getCachedPublicPlans(),
+    getWebsiteSectionContent(WEBSITE_CONTENT_KEYS.home, DEFAULT_HOME_CONTENT),
+    getWebsiteSectionContent(
+      WEBSITE_CONTENT_KEYS.features,
+      DEFAULT_FEATURES_CONTENT
+    ),
+    getWebsiteSectionContent(WEBSITE_CONTENT_KEYS.about, DEFAULT_ABOUT_CONTENT),
+    getWebsiteSectionContent(
+      WEBSITE_CONTENT_KEYS.contact,
+      DEFAULT_CONTACT_CONTENT
+    ),
+    getWebsiteSectionContent(
+      WEBSITE_CONTENT_KEYS.pricing,
+      DEFAULT_PRICING_CONTENT
+    ),
+    getWebsiteSectionContent(WEBSITE_CONTENT_KEYS.faqs, DEFAULT_FAQS),
+  ]);
   const siteUrl = getSiteUrl();
+
+  const initialWebsiteData: WebsiteBundle = {
+    plans,
+    currencies,
+    home,
+    features,
+    about,
+    contact,
+    pricing,
+    faqs,
+    siteUrl,
+  };
 
   const organizationJsonLd = {
     "@context": "https://schema.org",
@@ -67,13 +123,15 @@ export default async function PublicWebsiteLayout({
   };
 
   return (
-    <CurrencyProvider initialCurrencies={currencies}>
-      <JsonLd data={[organizationJsonLd, webSiteJsonLd]} />
-      <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-[#0F172A]">
-        <PublicHeader />
-        <main className="flex-1">{children}</main>
-        <PublicFooter />
-      </div>
-    </CurrencyProvider>
+    <WebsiteDataProvider initialData={initialWebsiteData}>
+      <CurrencyProvider initialCurrencies={currencies}>
+        <JsonLd data={[organizationJsonLd, webSiteJsonLd]} />
+        <div className="min-h-screen flex flex-col bg-white text-[#111827]">
+          <PublicHeader />
+          <main className="flex-1">{children}</main>
+          <PublicFooter />
+        </div>
+      </CurrencyProvider>
+    </WebsiteDataProvider>
   );
 }

@@ -81,38 +81,48 @@ export default async function CheckoutPage({
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
-      <div className="border-b border-slate-200 pb-6 flex items-start gap-4">
-        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0F294A] text-white shrink-0 mt-0.5 shadow-xs">
-          <FiCreditCard className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-            Self-Service Subscription Checkout
-          </p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#0F294A]">
-            Complete Your INVENTOVEN Plan
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Review your workspace, display currency, and eligible payment methods before confirming.
-          </p>
+    <div className="bg-[#F8FAFC] text-[#111827] overflow-x-clip">
+      <section className="border-b border-[#E2E8F0] bg-white pt-12 pb-10 lg:pt-16 lg:pb-12">
+        <div className="mx-auto max-w-6xl px-6 lg:px-8 flex items-start gap-4">
+          <span className="animate-home-reveal flex h-11 w-11 items-center justify-center rounded-xl bg-[#0E1216] text-white shrink-0 mt-0.5">
+            <FiCreditCard className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="animate-home-reveal text-xs font-medium text-[#1D4ED8]">
+              /Self-Service Subscription Checkout
+            </p>
+            <h1
+              className="animate-home-reveal mt-1.5 font-display text-[30px] leading-[36px] sm:text-[38px] sm:leading-[44px] font-medium tracking-[-0.03em] text-[#111827]"
+              style={{ animationDelay: "70ms" }}
+            >
+              Complete Your INVENTOVEN Plan
+            </h1>
+            <p
+              className="animate-home-reveal mt-2 text-sm sm:text-base text-[#525C66]"
+              style={{ animationDelay: "140ms" }}
+            >
+              Review your workspace, display currency, and eligible payment methods before confirming.
+            </p>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <CheckoutClient
-        initialPlanCode={params.plan}
-        initialCurrency={params.currency as CurrencyCode | undefined}
-        initialIntent={params.intent === "trial" ? "trial" : "buy"}
-        wasCancelled={params.cancelled === "1"}
-        isAuthenticated={isAuthenticated}
-        userFullName={session?.fullName}
-        userEmail={session?.email}
-        activeBusinessId={session?.activeBusinessId}
-        workspaces={workspaces}
-        plans={plans}
-        currencies={currencies}
-        bankDetails={bankDetails}
-      />
+      <div className="mx-auto max-w-6xl px-6 py-12 lg:px-8">
+        <CheckoutClient
+          initialPlanCode={params.plan}
+          initialCurrency={params.currency as CurrencyCode | undefined}
+          initialIntent={params.intent === "trial" ? "trial" : "buy"}
+          wasCancelled={params.cancelled === "1"}
+          isAuthenticated={isAuthenticated}
+          userFullName={session?.fullName}
+          userEmail={session?.email}
+          activeBusinessId={session?.activeBusinessId}
+          workspaces={workspaces}
+          plans={plans}
+          currencies={currencies}
+          bankDetails={bankDetails}
+        />
+      </div>
     </div>
   );
 }

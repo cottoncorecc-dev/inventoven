@@ -90,16 +90,19 @@ export function ContactForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-6"
+      className="rounded-[24px] border border-[#E2E8F0] bg-white p-7 sm:p-9 space-y-6"
     >
-      <h2 className="font-display text-xl font-bold text-[#0F294A]">
-        Send a Message to Devntom Solutions
-      </h2>
+      <div>
+        <p className="text-xs font-medium text-[#1D4ED8]">/Send Inquiry</p>
+        <h2 className="mt-1 font-display text-xl sm:text-2xl font-medium tracking-[-0.02em] text-[#111827]">
+          Send a Message to Devntom Solutions
+        </h2>
+      </div>
 
       {errorMsg ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
         >
           <FiAlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
@@ -109,7 +112,7 @@ export function ContactForm() {
       {successMsg ? (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"
+          className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"
         >
           <FiCheckCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{successMsg}</span>
@@ -120,7 +123,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="contact-name"
-            className="block text-sm font-medium text-slate-800 mb-1.5"
+            className="block text-sm font-medium text-[#111827] mb-1.5"
           >
             Name <span className="text-red-600">*</span>
           </label>
@@ -132,14 +135,14 @@ export function ContactForm() {
             onChange={(e) => setName(e.target.value)}
             placeholder="Your full name"
             disabled={submitting}
-            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 transition-colors"
+            className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#111827] placeholder:text-slate-400 focus:bg-white focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15 transition-colors"
           />
         </div>
 
         <div>
           <label
             htmlFor="contact-email"
-            className="block text-sm font-medium text-slate-800 mb-1.5"
+            className="block text-sm font-medium text-[#111827] mb-1.5"
           >
             Email <span className="text-red-600">*</span>
           </label>
@@ -151,14 +154,14 @@ export function ContactForm() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
             disabled={submitting}
-            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 transition-colors"
+            className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#111827] placeholder:text-slate-400 focus:bg-white focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15 transition-colors"
           />
         </div>
 
         <div>
           <label
             htmlFor="contact-phone"
-            className="block text-sm font-medium text-slate-800 mb-1.5"
+            className="block text-sm font-medium text-[#111827] mb-1.5"
           >
             Phone number
           </label>
@@ -169,14 +172,14 @@ export function ContactForm() {
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+92 300 0000000"
             disabled={submitting}
-            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 transition-colors"
+            className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#111827] placeholder:text-slate-400 focus:bg-white focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15 transition-colors"
           />
         </div>
 
         <div>
           <label
             htmlFor="contact-business"
-            className="block text-sm font-medium text-slate-800 mb-1.5"
+            className="block text-sm font-medium text-[#111827] mb-1.5"
           >
             Business name
           </label>
@@ -187,7 +190,7 @@ export function ContactForm() {
             onChange={(e) => setBusinessName(e.target.value)}
             placeholder="Your wholesale business"
             disabled={submitting}
-            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 transition-colors"
+            className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#111827] placeholder:text-slate-400 focus:bg-white focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15 transition-colors"
           />
         </div>
       </div>
@@ -195,7 +198,7 @@ export function ContactForm() {
       <div>
         <label
           htmlFor="contact-subject"
-          className="block text-sm font-medium text-slate-800 mb-1.5"
+          className="block text-sm font-medium text-[#111827] mb-1.5"
         >
           Subject <span className="text-red-600">*</span>
         </label>
@@ -207,14 +210,14 @@ export function ContactForm() {
           onChange={(e) => setSubject(e.target.value)}
           placeholder="How can we help your wholesale business?"
           disabled={submitting}
-          className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 transition-colors"
+          className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#111827] placeholder:text-slate-400 focus:bg-white focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15 transition-colors"
         />
       </div>
 
       <div>
         <label
           htmlFor="contact-message"
-          className="block text-sm font-medium text-slate-800 mb-1.5"
+          className="block text-sm font-medium text-[#111827] mb-1.5"
         >
           Message <span className="text-red-600">*</span>
         </label>
@@ -226,16 +229,16 @@ export function ContactForm() {
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Share details about your business requirements or inquiry..."
           disabled={submitting}
-          className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 transition-colors"
+          className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#111827] placeholder:text-slate-400 focus:bg-white focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15 transition-colors"
         />
       </div>
 
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1E3A5F] disabled:opacity-60 transition-colors duration-150"
+        className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0E1216] hover:bg-[#1D4ED8] px-7 py-3 text-sm font-medium text-white disabled:opacity-60 transition-colors duration-150"
       >
-        <FiSend className="h-4 w-4" />
+        <FiSend className="h-4 w-4" aria-hidden="true" />
         <span>{submitting ? "Sending Inquiry..." : "Send Message"}</span>
       </button>
     </form>
