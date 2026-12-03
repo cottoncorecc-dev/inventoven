@@ -75,8 +75,8 @@ export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
         key={isUnifiedRecurring ? "unified-recurring-plan" : plan.code}
         className={`group rounded-[22px] p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-0.5 ${
           isHighlighted
-            ? "border-2 border-[#3B82F6] bg-[#101D36]"
-            : "border border-[#1E2E4A] bg-[#0F1B31] hover:border-[#334E7B]"
+            ? "border-2 border-[#2563EB] bg-[#141920]"
+            : "border border-[#262E38] bg-[#141920] hover:border-[#3B82F6]/60"
         }`}
       >
         <div className="flex flex-col gap-4">
@@ -110,7 +110,7 @@ export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
                 {plan.discountLabel}
               </span>
             ) : isLifetime ? (
-              <span className="rounded-full border border-[#2B3E60] bg-[#162642] px-3 py-1 text-[11px] font-medium text-[#DBEAFE] shrink-0 whitespace-nowrap">
+              <span className="rounded-full border border-[#2C3540] bg-[#1C222B] px-3 py-1 text-[11px] font-medium text-slate-200 shrink-0 whitespace-nowrap">
                 No Renewal
               </span>
             ) : null}
@@ -120,7 +120,7 @@ export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
             <div
               role="group"
               aria-label="Select billing cycle"
-              className="grid grid-cols-2 gap-1 rounded-full border border-[#243656] bg-[#0A1324] p-1 text-xs"
+              className="grid grid-cols-2 gap-1 rounded-full border border-[#262E38] bg-[#0B0E11] p-1 text-xs"
             >
               <button
                 type="button"
@@ -152,11 +152,11 @@ export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
           <div>
             <p className="font-display text-3xl font-medium tracking-[-0.02em] text-white tabular-nums">
               {formattedPrice}
-              <span className="text-sm font-normal text-slate-300 ml-1">
+              <span className="text-sm font-normal text-slate-400 ml-1">
                 {suffix}
               </span>
             </p>
-            <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
+            <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
               {isLifetime
                 ? "7-day free trial included, or pay once for permanent access."
                 : `7-day free trial (0 due today). First charge of ${formattedPrice}${suffix} starts after Day 7.`}
@@ -167,7 +167,7 @@ export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
             {plan.description}
           </p>
 
-          <dl className="grid grid-cols-2 gap-2.5 rounded-xl border border-[#1E2E4A] bg-[#0B1528] p-3 text-xs">
+          <dl className="grid grid-cols-2 gap-2.5 rounded-xl border border-[#262E38] bg-[#0B0E11] p-3 text-xs">
             <div>
               <dt className="text-slate-400">Users</dt>
               <dd className="font-medium text-white">{plan.limits.users}</dd>
@@ -180,7 +180,7 @@ export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
             </div>
           </dl>
 
-          <ul className="flex flex-col gap-2 border-t border-[#1E2E4A] pt-4 text-sm text-slate-200">
+          <ul className="flex flex-col gap-2 border-t border-[#262E38] pt-4 text-sm text-slate-200">
             {plan.features.slice(0, 4).map((feat) => (
               <li key={feat} className="flex items-start gap-2.5">
                 <FiCheck
@@ -193,7 +193,7 @@ export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
           </ul>
         </div>
 
-        <footer className="flex flex-col gap-2.5 pt-4 border-t border-[#1E2E4A]">
+        <footer className="flex flex-col gap-2.5 pt-4 border-t border-[#262E38]">
           <Link
             href={`/register?plan=${encodeURIComponent(
               plan.code
@@ -210,7 +210,7 @@ export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
             href={`/checkout?plan=${encodeURIComponent(
               plan.code
             )}&currency=${currency}`}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#2B3E60] bg-[#162642] hover:bg-[#1E3356] px-5 py-2.5 text-sm font-medium text-white transition-colors duration-150 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#2F3844] bg-[#0E1216] hover:bg-[#1E252F] hover:border-[#3B82F6]/60 px-5 py-2.5 text-sm font-medium text-white transition-colors duration-150 whitespace-nowrap"
           >
             <FiCreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Buy Now</span>
@@ -226,7 +226,7 @@ export function HomePricingSection({ plans }: { plans: PlanConfig[] }) {
         <p className="text-sm text-slate-300">
           Switch between Monthly and Yearly billing or choose a one-time Lifetime license.
         </p>
-        <span className="rounded-full border border-[#243656] bg-[#101D36] px-3.5 py-1 text-xs font-medium text-[#DBEAFE] tabular-nums">
+        <span className="rounded-full border border-[#262E38] bg-[#141920] px-3.5 py-1 text-xs font-medium text-[#DBEAFE] tabular-nums">
           Currency: {currency}
         </span>
       </div>
@@ -266,11 +266,11 @@ export function HomeFaqAccordion({ faqs }: { faqs: WebsiteFaqItem[] }) {
               aria-expanded={isOpen}
               className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left hover:bg-[#F8FAFC] transition-colors duration-150"
             >
-              <span className="font-display text-base font-medium text-[#0F172A]">
+              <span className="font-display text-base font-medium text-[#111827]">
                 {item.q}
               </span>
               <FiChevronDown
-                className={`h-4 w-4 shrink-0 text-[#475569] transition-transform duration-200 ${
+                className={`h-4 w-4 shrink-0 text-[#525C66] transition-transform duration-200 ${
                   isOpen ? "rotate-180 text-[#1D4ED8]" : ""
                 }`}
                 aria-hidden="true"
@@ -283,7 +283,7 @@ export function HomeFaqAccordion({ faqs }: { faqs: WebsiteFaqItem[] }) {
             >
               <div className="overflow-hidden">
                 <div className="px-6 pb-5 pt-3 border-t border-[#F1F5F9]">
-                  <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#525C66] leading-relaxed">
                     {item.a}
                   </p>
                 </div>
